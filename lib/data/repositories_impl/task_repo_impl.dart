@@ -20,9 +20,9 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<Task> createTask(String title, String description) async {
+  Future<Task> createTask(String title, String description, {DateTime? dueDate}) async {
      try {
-      final model = await remoteDataSource.createTask(title, description);
+      final model = await remoteDataSource.createTask(title, description, dueDate: dueDate);
       return model.toEntity();
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);

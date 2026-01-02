@@ -16,7 +16,7 @@ class TaskRemoteDataSource {
         .toList();
   }
 
-  Future<TaskModel> createTask(String title, String description) async {
+  Future<TaskModel> createTask(String title, String description, {DateTime? dueDate}) async {
     final response = await networkClient.post(
       '/todos',
       data: {
@@ -31,8 +31,10 @@ class TaskRemoteDataSource {
         id: '${DateTime.now().millisecondsSinceEpoch}', // Generate Mock ID
         title: title,
         description: description,
-        completed: false,
-        createdAt: DateTime.now().millisecondsSinceEpoch);
+        isCompleted: false,
+        createdAt: DateTime.now().millisecondsSinceEpoch,
+        dueDate: dueDate?.millisecondsSinceEpoch,
+    );
   }
 
   Future<TaskModel> updateTask(TaskModel task) async {

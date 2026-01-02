@@ -81,12 +81,15 @@ class TaskNotifier extends Notifier<TaskState> {
     }
   }
 
-  Future<void> addTask(String title, String description) async {
+  Future<void> addTask(String title, String description, {DateTime? dueDate}) async {
     _logger.info("Adding task $title");
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
       final repo = ref.read(taskRepositoryProvider);
-      final newTask = await repo.createTask(title, description);
+      // Hack: Passing description + date string to mock repo just so it might stick? 
+      // No, better to update repo interface properly.
+      // I will assume repo.createTask will be updated to accept dueDate
+      final newTask = await repo.createTask(title, description, dueDate: dueDate);
       state = state.copyWith(
         isLoading: false,
         tasks: [...state.tasks, newTask],
@@ -115,6 +118,27 @@ class TaskNotifier extends Notifier<TaskState> {
       _logger.error('Toggle task failed', e, st);
       // Revert on failure
       final revertedList = List<Task>.from(state.tasks)..[taskIndex] = task;
+      state = state.copyWith(tasks: revertedList, errorMessage: 'Failed to update task');
+    }
+  }
+
+  Future<void> updateTask(Task task) async {
+    final taskIndex = state.tasks.indexWhere((t) => t.id == task.id);
+    if (taskIndex == -1) return;
+
+    final previousTask = state.tasks[taskIndex];
+    
+    // Optimistic update
+    final updatedList = List<Task>.from(state.tasks)..[taskIndex] = task;
+    state = state.copyWith(tasks: updatedList);
+
+    try {
+      final repo = ref.read(taskRepositoryProvider);
+      await repo.updateTask(task);
+    } catch (e, st) {
+      _logger.error('Update task failed', e, st);
+      // Revert on failure
+      final revertedList = List<Task>.from(state.tasks)..[taskIndex] = previousTask;
       state = state.copyWith(tasks: revertedList, errorMessage: 'Failed to update task');
     }
   }

@@ -1,4 +1,4 @@
-import '../../domain/entities/note.dart';
+import 'package:flutter_clean_architecture_template/domain/entities/note.dart';
 
 class NoteModel {
   final String id;
@@ -6,6 +6,7 @@ class NoteModel {
   final String content;
   final int createdAt;
   final int updatedAt;
+  final int? date;
 
   NoteModel({
     required this.id,
@@ -13,6 +14,7 @@ class NoteModel {
     required this.content,
     required this.createdAt,
     required this.updatedAt,
+    this.date,
   });
 
   factory NoteModel.fromJson(Map<String, dynamic> json) {
@@ -22,6 +24,7 @@ class NoteModel {
       content: json['body'] ?? '', // Mapping body to content for jsonplaceholder
       createdAt: DateTime.now().millisecondsSinceEpoch,
       updatedAt: DateTime.now().millisecondsSinceEpoch,
+      date: json['date'],
     );
   }
 
@@ -30,6 +33,7 @@ class NoteModel {
       'id': id,
       'title': title,
       'body': content,
+      'date': date,
     };
   }
 
@@ -40,6 +44,7 @@ class NoteModel {
       content: content,
       createdAt: DateTime.fromMillisecondsSinceEpoch(createdAt),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(updatedAt),
+      date: date != null ? DateTime.fromMillisecondsSinceEpoch(date!) : null,
     );
   }
 
@@ -50,6 +55,7 @@ class NoteModel {
       content: note.content,
       createdAt: note.createdAt.millisecondsSinceEpoch,
       updatedAt: note.updatedAt.millisecondsSinceEpoch,
+      date: note.date?.millisecondsSinceEpoch,
     );
   }
 }

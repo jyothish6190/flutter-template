@@ -26,6 +26,11 @@ class ScaffoldWithNavBar extends StatelessWidget {
             icon: Icon(Icons.sticky_note_2_outlined),
             selectedIcon: Icon(Icons.sticky_note_2),
           ),
+          NavigationDestination(
+            label: 'Calendar', 
+            icon: Icon(Icons.calendar_today_outlined),
+            selectedIcon: Icon(Icons.calendar_today),
+          ),
            NavigationDestination(
             label: 'Profile', 
             icon: Icon(Icons.person_outline),

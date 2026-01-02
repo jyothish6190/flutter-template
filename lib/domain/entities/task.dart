@@ -4,6 +4,7 @@ class Task {
   final String description;
   final bool isCompleted;
   final DateTime createdAt;
+  final DateTime? dueDate;
 
   Task({
     required this.id,
@@ -11,6 +12,7 @@ class Task {
     required this.description,
     this.isCompleted = false,
     required this.createdAt,
+    this.dueDate,
   });
 
   Task copyWith({
@@ -19,6 +21,7 @@ class Task {
     String? description,
     bool? isCompleted,
     DateTime? createdAt,
+    DateTime? dueDate,
   }) {
     return Task(
       id: id ?? this.id,
@@ -26,6 +29,7 @@ class Task {
       description: description ?? this.description,
       isCompleted: isCompleted ?? this.isCompleted,
       createdAt: createdAt ?? this.createdAt,
+      dueDate: dueDate ?? this.dueDate,
     );
   }
 }

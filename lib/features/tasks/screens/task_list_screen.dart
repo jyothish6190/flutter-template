@@ -5,6 +5,7 @@ import '../../../core/widgets/widgets.dart';
 import '../providers/task_provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/date_formatter.dart';
 
 class TaskListScreen extends ConsumerStatefulWidget {
   const TaskListScreen({super.key});
@@ -128,7 +129,16 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
                                   side: BorderSide(color: Colors.grey.shade200),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: ListTile(
+                                child: InkWell(
+                                  onTap: () {
+                                    context.pushNamed(
+                                      RouteNames.taskDetail,
+                                      pathParameters: {'id': task.id},
+                                      extra: task,
+                                    );
+                                  },
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: ListTile(
                                   leading: Checkbox(
                                     value: task.isCompleted,
                                     onChanged: (_) {
@@ -144,10 +154,42 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
                                           )
                                         : null,
                                   ),
-                                  subtitle: Text(task.description),
+                                  subtitle: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      if (task.description.isNotEmpty)
+                                        Text(task.description),
+                                      if (task.dueDate != null) ...[
+                                        const SizedBox(height: 4),
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.calendar_today,
+                                              size: 14,
+                                              color: DateFormatter.isOverdue(task.dueDate!) 
+                                                  ? AppColors.error 
+                                                  : AppColors.primary,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              DateFormatter.formatSmart(task.dueDate!),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: DateFormatter.isOverdue(task.dueDate!)
+ 
+                                                    ? AppColors.error 
+                                                    : Colors.grey.shade700,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ],
+                                  ),
                                   // Removed delete button in favor of swipe
                                 ),
                               ),
+                            ),
                             );
                           },
                         ),
@@ -164,46 +206,61 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
   void _showAddTaskDialog(BuildContext context) {
     final titleController = TextEditingController();
     final descController = TextEditingController();
+    DateTime? selectedDueDate;
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('New Task'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppTextField(
-              name: 'title',
-              label: 'Title',
-              controller: titleController,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              name: 'desc',
-              label: 'Description',
-              controller: descController,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('New Task'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppTextField(
+                name: 'title',
+                label: 'Title',
+                controller: titleController,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppTextField(
+                name: 'desc',
+                label: 'Description',
+                controller: descController,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              DatePickerField(
+                selectedDate: selectedDueDate,
+                onDateSelected: (date) {
+                  setState(() {
+                    selectedDueDate = date;
+                  });
+                },
+                labelPrefix: 'Due',
+                noDateLabel: 'No due date',
+              ),
+            ],
           ),
-          AppButton(
-             text: 'Add',
-             type: AppButtonType.text,
-             onPressed: () {
-               if (titleController.text.isNotEmpty) {
-                 ref.read(taskProvider.notifier).addTask(
-                   titleController.text, 
-                   descController.text
-                 );
-                 Navigator.pop(ctx);
-               }
-             },
-          )
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            AppButton(
+               text: 'Add',
+               type: AppButtonType.text,
+               onPressed: () {
+                 if (titleController.text.isNotEmpty) {
+                   ref.read(taskProvider.notifier).addTask(
+                     titleController.text, 
+                     descController.text,
+                     dueDate: selectedDueDate,
+                   );
+                   Navigator.pop(ctx);
+                 }
+               },
+            )
+           ],
+        ),
       ),
     );
   }

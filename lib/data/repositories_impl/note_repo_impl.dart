@@ -20,9 +20,9 @@ class NoteRepositoryImpl implements NoteRepository {
   }
 
   @override
-  Future<Note> createNote(String title, String content) async {
+  Future<Note> createNote(String title, String content, {DateTime? date}) async {
      try {
-      final model = await remoteDataSource.createNote(title, content);
+      final model = await remoteDataSource.createNote(title, content, date: date);
       return model.toEntity();
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);

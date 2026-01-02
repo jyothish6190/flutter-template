@@ -8,19 +8,24 @@ import '../../features/auth/screens/signup_screen.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/otp_screen.dart';
 import '../../features/tasks/screens/task_list_screen.dart';
+import '../../features/tasks/screens/task_detail_screen.dart';
 import '../../features/notes/screens/note_list_screen.dart';
 import '../../features/notifications/screens/notification_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
+import '../../features/calendar/screens/calendar_screen.dart';
 import '../widgets/scaffold_with_navbar.dart';
 import 'auth_routes.dart';
+import '../../domain/entities/task.dart';
 
 class RouteNames {
   static const String tasks = 'tasks';
   static const String notes = 'notes';
+  static const String calendar = 'calendar';
   static const String notifications = 'notifications';
   static const String settings = 'settings';
   static const String login = 'login';
   static const String profile = 'profile';
+  static const String taskDetail = 'taskDetail';
 }
 
 class AppRouter {
@@ -59,7 +64,19 @@ class AppRouter {
               ),
             ],
           ),
-          // Branch C: Profile
+          // Branch C: Calendar
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                name: RouteNames.calendar,
+                path: '/calendar',
+                pageBuilder: (context, state) => const NoTransitionPage(
+                  child: CalendarScreen(),
+                ),
+              ),
+            ],
+          ),
+          // Branch D: Profile
           StatefulShellBranch(
             routes: [
                GoRoute(
@@ -93,6 +110,18 @@ class AppRouter {
             context: context,
             state: state,
             child: const NotificationScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        name: RouteNames.taskDetail,
+        path: '/task/:id',
+        pageBuilder: (context, state) {
+          final task = state.extra as Task;
+          return PageTransitions.slideRight(
+            context: context,
+            state: state,
+            child: TaskDetailScreen(task: task),
           );
         },
       ),

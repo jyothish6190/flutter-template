@@ -4,6 +4,7 @@ class Note {
   final String content;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final DateTime? date;
 
   Note({
     required this.id,
@@ -11,6 +12,7 @@ class Note {
     required this.content,
     required this.createdAt,
     required this.updatedAt,
+    this.date,
   });
 
   Note copyWith({
@@ -19,6 +21,7 @@ class Note {
     String? content,
     DateTime? createdAt,
     DateTime? updatedAt,
+    DateTime? date,
   }) {
     return Note(
       id: id ?? this.id,
@@ -26,6 +29,7 @@ class Note {
       content: content ?? this.content,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      date: date ?? this.date,
     );
   }
 }

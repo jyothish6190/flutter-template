@@ -1,18 +1,20 @@
-import '../../domain/entities/task.dart';
+import 'package:flutter_clean_architecture_template/domain/entities/task.dart';
 
 class TaskModel {
   final String id;
   final String title;
   final String description;
-  final bool completed;
+  final bool isCompleted;
   final int createdAt;
+  final int? dueDate;
 
   TaskModel({
     required this.id,
     required this.title,
     required this.description,
-    required this.completed,
+    required this.isCompleted,
     required this.createdAt,
+    this.dueDate,
   });
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
@@ -20,8 +22,9 @@ class TaskModel {
       id: json['id'].toString(),
       title: json['title'] ?? '',
       description: json['body'] ?? '', // Mapping body to description for jsonplaceholder
-      completed: json['completed'] ?? false,
-      createdAt: DateTime.now().millisecondsSinceEpoch, // Mock
+      isCompleted: json['completed'] ?? false,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+      dueDate: json['dueDate'], // Assuming backend would return this
     );
   }
 
@@ -30,7 +33,8 @@ class TaskModel {
       'id': id,
       'title': title,
       'body': description,
-      'completed': completed,
+      'completed': isCompleted,
+      'dueDate': dueDate,
     };
   }
 
@@ -39,8 +43,9 @@ class TaskModel {
       id: id,
       title: title,
       description: description,
-      isCompleted: completed,
+      isCompleted: isCompleted,
       createdAt: DateTime.fromMillisecondsSinceEpoch(createdAt),
+      dueDate: dueDate != null ? DateTime.fromMillisecondsSinceEpoch(dueDate!) : null,
     );
   }
 
@@ -49,8 +54,9 @@ class TaskModel {
       id: task.id,
       title: task.title,
       description: task.description,
-      completed: task.isCompleted,
+      isCompleted: task.isCompleted,
       createdAt: task.createdAt.millisecondsSinceEpoch,
+      dueDate: task.dueDate?.millisecondsSinceEpoch,
     );
   }
 }

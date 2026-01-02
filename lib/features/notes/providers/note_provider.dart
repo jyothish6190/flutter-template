@@ -48,11 +48,11 @@ class NoteNotifier extends Notifier<NoteState> {
     }
   }
 
-  Future<void> addNote(String title, String content) async {
+  Future<void> addNote(String title, String content, {DateTime? date}) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
       final repo = ref.read(noteRepositoryProvider);
-      final newNote = await repo.createNote(title, content);
+      final newNote = await repo.createNote(title, content, date: date);
       state = state.copyWith(
         isLoading: false,
         notes: [newNote, ...state.notes],

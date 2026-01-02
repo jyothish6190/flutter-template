@@ -88,6 +88,26 @@ class _NoteListScreenState extends ConsumerState<NoteListScreen> {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
+                                if (note.date != null) ...[
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.calendar_today,
+                                        size: 12,
+                                        color: AppColors.primary,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '${note.date!.day}/${note.date!.month}/${note.date!.year}',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: Colors.grey.shade600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -107,68 +127,83 @@ class _NoteListScreenState extends ConsumerState<NoteListScreen> {
     
     final titleController = TextEditingController(text: existingNote?.title ?? '');
     final contentController = TextEditingController(text: existingNote?.content ?? '');
+    DateTime? selectedDate = existingNote?.date;
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(existingNote == null ? 'New Note' : 'Edit Note'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppTextField(
-              name: 'title',
-              label: 'Title',
-              controller: titleController,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            // Multi-line text field for content
-             TextField(
-              controller: contentController,
-              maxLines: 5,
-              decoration: const InputDecoration(
-                labelText: 'Content',
-                border: OutlineInputBorder(),
-                alignLabelWithHint: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(existingNote == null ? 'New Note' : 'Edit Note'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppTextField(
+                name: 'title',
+                label: 'Title',
+                controller: titleController,
               ),
+              const SizedBox(height: AppSpacing.md),
+              // Multi-line text field for content
+               TextField(
+                controller: contentController,
+                maxLines: 5,
+                decoration: const InputDecoration(
+                  labelText: 'Content',
+                  border: OutlineInputBorder(),
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              DatePickerField(
+                selectedDate: selectedDate,
+                onDateSelected: (date) {
+                  setState(() {
+                    selectedDate = date;
+                  });
+                },
+                noDateLabel: 'No date',
+              ),
+            ],
+          ),
+          actions: [
+            if (existingNote != null)
+              TextButton(
+                onPressed: () {
+                   ref.read(noteProvider.notifier).deleteNote(existingNote.id);
+                   Navigator.pop(ctx);
+                },
+                child: const Text('Delete', style: TextStyle(color: AppColors.error)),
+              ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
             ),
+            AppButton(
+               text: 'Save',
+               type: AppButtonType.text,
+               onPressed: () {
+                 if (titleController.text.isNotEmpty) {
+                   if (existingNote == null) {
+                      ref.read(noteProvider.notifier).addNote(
+                        titleController.text, 
+                        contentController.text,
+                        date: selectedDate,
+                      );
+                   } else {
+                      ref.read(noteProvider.notifier).updateNote(
+                        existingNote.copyWith(
+                          title: titleController.text,
+                          content: contentController.text,
+                          date: selectedDate,
+                        )
+                      );
+                   }
+                   Navigator.pop(ctx);
+                 }
+               },
+            )
           ],
         ),
-        actions: [
-          if (existingNote != null)
-            TextButton(
-              onPressed: () {
-                 ref.read(noteProvider.notifier).deleteNote(existingNote.id);
-                 Navigator.pop(ctx);
-              },
-              child: const Text('Delete', style: TextStyle(color: AppColors.error)),
-            ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          AppButton(
-             text: 'Save',
-             type: AppButtonType.text,
-             onPressed: () {
-               if (titleController.text.isNotEmpty) {
-                 if (existingNote == null) {
-                    ref.read(noteProvider.notifier).addNote(
-                      titleController.text, 
-                      contentController.text
-                    );
-                 } else {
-                    ref.read(noteProvider.notifier).updateNote(
-                      existingNote.copyWith(
-                        title: titleController.text,
-                        content: contentController.text,
-                      )
-                    );
-                 }
-                 Navigator.pop(ctx);
-               }
-             },
-          )
-        ],
       ),
     );
   }

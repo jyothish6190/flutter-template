@@ -16,7 +16,7 @@ class NoteRemoteDataSource {
         .toList();
   }
 
-  Future<NoteModel> createNote(String title, String content) async {
+  Future<NoteModel> createNote(String title, String content, {DateTime? date}) async {
     await networkClient.post(
       '/posts',
       data: {
@@ -32,6 +32,7 @@ class NoteRemoteDataSource {
         content: content,
         createdAt: DateTime.now().millisecondsSinceEpoch,
         updatedAt: DateTime.now().millisecondsSinceEpoch,
+        date: date?.millisecondsSinceEpoch,
     );
   }
 
