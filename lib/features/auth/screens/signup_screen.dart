@@ -21,15 +21,15 @@ class SignUpScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Create Account',
-                style: AppTypography.headline1.copyWith(color: AppColors.primary),
+              const H1(
+                'Create Account', 
+                color: AppColors.primary, 
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Fill in the details below',
-                style: AppTypography.body1.copyWith(color: Colors.grey),
+              const BodyText(
+                'Fill in the details below', 
+                color: Colors.grey, 
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xl * 2),
@@ -90,7 +90,7 @@ class SignUpScreen extends StatelessWidget {
                 onPressed: () {
                   if (_formKey.currentState?.saveAndValidate() ?? false) {
                     // Call signup logic
-                    context.goNamed(RouteNames.home);
+                    context.goNamed(RouteNames.tasks);
                   }
                 },
               ),

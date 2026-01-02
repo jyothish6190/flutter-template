@@ -26,15 +26,15 @@ class LoginScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: AppSpacing.xl),
-              Text(
-                'Welcome Back',
-                style: AppTypography.headline1.copyWith(color: AppColors.primary),
+              const H1(
+                'Welcome Back', 
+                color: AppColors.primary, 
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Sign in to your account',
-                style: AppTypography.body1.copyWith(color: Colors.grey),
+              const BodyText(
+                'Sign in to your account', 
+                color: Colors.grey, 
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xl * 2),
@@ -91,10 +91,15 @@ class LoginScreen extends ConsumerWidget {
                 onPressed: () {
                   if (_formKey.currentState?.saveAndValidate() ?? false) {
                     final values = _formKey.currentState!.value;
+                    // In a real app we'd await the result
                     ref.read(authProvider.notifier).login(
                       values['email'],
                       values['password'],
-                    );
+                    ).then((_) {
+                       if (ref.read(authProvider).isAuthenticated) {
+                         context.goNamed(RouteNames.tasks);
+                       }
+                    });
                   }
                 },
               ),

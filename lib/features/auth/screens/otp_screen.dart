@@ -19,15 +19,9 @@ class OtpScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Verification',
-                style: AppTypography.headline1.copyWith(color: AppColors.primary),
-              ),
+              H1('Verification', color: AppColors.primary),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Enter the code sent to your number.',
-                style: AppTypography.body1.copyWith(color: Colors.grey),
-              ),
+              BodyText('Enter the code sent to your number.', color: Colors.grey),
               const SizedBox(height: AppSpacing.xl),
               
               FormBuilder(

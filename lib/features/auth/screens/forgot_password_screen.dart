@@ -19,15 +19,9 @@ class ForgotPasswordScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Forgot Password',
-                style: AppTypography.headline1.copyWith(color: AppColors.primary),
-              ),
+              H1('Forgot Password', color: AppColors.primary),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Enter your email to receive a password reset link.',
-                style: AppTypography.body1.copyWith(color: Colors.grey),
-              ),
+              BodyText('Enter your email to receive a password reset link.', color: Colors.grey),
               const SizedBox(height: AppSpacing.xl),
               
               FormBuilder(
