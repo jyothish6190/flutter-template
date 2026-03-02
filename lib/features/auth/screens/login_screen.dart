@@ -105,7 +105,7 @@ class LoginScreen extends ConsumerWidget {
               ),
               
               const SizedBox(height: AppSpacing.lg),
-              const _Divider(),
+              const OrDivider(),
               const SizedBox(height: AppSpacing.lg),
               
               SocialLoginButton(
@@ -138,24 +138,6 @@ class LoginScreen extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Divider extends StatelessWidget {
-  const _Divider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Divider(color: Colors.grey.shade300)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: Text('OR', style: TextStyle(color: Colors.grey.shade500)),
-        ),
-        Expanded(child: Divider(color: Colors.grey.shade300)),
-      ],
     );
   }
 }

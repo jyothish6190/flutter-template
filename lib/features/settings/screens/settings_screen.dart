@@ -15,7 +15,7 @@ class SettingsScreen extends ConsumerWidget {
       ),
       body: ListView(
         children: [
-          _SectionHeader(title: 'General'),
+          SectionHeader(title: 'General'),
           SwitchListTile(
             value: true, 
             onChanged: (val) {},
@@ -29,7 +29,7 @@ class SettingsScreen extends ConsumerWidget {
             secondary: const Icon(Icons.dark_mode_outlined),
           ),
           
-          _SectionHeader(title: 'Account'),
+          SectionHeader(title: 'Account'),
           ListTile(
             title: const Text('Edit Profile'),
             leading: const Icon(Icons.person_outline),
@@ -43,7 +43,7 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () {},
           ),
 
-           _SectionHeader(title: 'About'),
+          SectionHeader(title: 'About'),
            ListTile(
             title: const Text('Privacy Policy'),
             leading: const Icon(Icons.privacy_tip_outlined),
@@ -73,25 +73,6 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
         ],
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  const _SectionHeader({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.lg, AppSpacing.md, AppSpacing.sm),
-      child: Text(
-        title.toUpperCase(),
-        style: AppTypography.caption.copyWith(
-          color: AppColors.primary,
-          fontWeight: FontWeight.bold,
-        ),
       ),
     );
   }

@@ -66,11 +66,11 @@ class ProfileScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: const [
-                _StatItem(label: 'Tasks', value: '12'),
-                _VerticalDivider(),
-                _StatItem(label: 'Notes', value: '5'),
-                 _VerticalDivider(),
-                _StatItem(label: 'Completed', value: '8'),
+                StatItem(label: 'Tasks', value: '12'),
+                AppVerticalDivider(),
+                StatItem(label: 'Notes', value: '5'),
+                AppVerticalDivider(),
+                StatItem(label: 'Completed', value: '8'),
               ],
             ),
             
@@ -139,42 +139,6 @@ class ProfileScreen extends ConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _StatItem extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _StatItem({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: AppTypography.h3.copyWith(color: AppColors.primary),
-        ),
-        Text(
-          label,
-          style: AppTypography.caption.copyWith(color: Colors.grey),
-        ),
-      ],
-    );
-  }
-}
-
-class _VerticalDivider extends StatelessWidget {
-  const _VerticalDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 30,
-      width: 1,
-      color: Colors.grey.shade300,
     );
   }
 }

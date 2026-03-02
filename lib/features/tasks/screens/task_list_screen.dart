@@ -67,20 +67,20 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        _FilterChip(
-                          label: 'All', 
+                        AppFilterChip(
+                          label: 'All',
                           isSelected: taskState.filter == TaskFilter.all,
                           onSelected: () => ref.read(taskProvider.notifier).setFilter(TaskFilter.all),
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        _FilterChip(
-                          label: 'Active', 
+                        AppFilterChip(
+                          label: 'Active',
                           isSelected: taskState.filter == TaskFilter.active,
                           onSelected: () => ref.read(taskProvider.notifier).setFilter(TaskFilter.active),
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        _FilterChip(
-                          label: 'Completed', 
+                        AppFilterChip(
+                          label: 'Completed',
                           isSelected: taskState.filter == TaskFilter.completed,
                           onSelected: () => ref.read(taskProvider.notifier).setFilter(TaskFilter.completed),
                         ),
@@ -261,33 +261,6 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
             )
            ],
         ),
-      ),
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onSelected;
-
-  const _FilterChip({
-    required this.label,
-    required this.isSelected,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return FilterChip(
-      label: Text(label),
-      selected: isSelected,
-      onSelected: (_) => onSelected(),
-      selectedColor: AppColors.primary.withAlpha(50),
-      checkmarkColor: AppColors.primary,
-      labelStyle: TextStyle(
-        color: isSelected ? AppColors.primary : Colors.black,
-        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
       ),
     );
   }
