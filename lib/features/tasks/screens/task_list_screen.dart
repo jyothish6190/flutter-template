@@ -111,7 +111,7 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
                           itemBuilder: (context, index) {
                             final task = filteredTasks[index]; // Use filtered task
                             return Dismissible( // Swipe to delete
-                              key: Key(task.id),
+                              key: ValueKey(task.id),
                               direction: DismissDirection.endToStart,
                               background: Container(
                                 color: AppColors.error,

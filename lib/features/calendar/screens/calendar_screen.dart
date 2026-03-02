@@ -20,11 +20,22 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   DateTime _focusedDay = DateTime.now();
   DateTime? _selectedDay;
   CalendarFormat _calendarFormat = CalendarFormat.month;
+  
+  // Cache for events to avoid recalculation
+  Map<DateTime, List<dynamic>> _eventCache = {};
+  
+  // Static DateFormat instance to avoid recreating
+  static final _dateFormat = DateFormat('MMMM d, yyyy');
 
   @override
   void initState() {
     super.initState();
     _selectedDay = _focusedDay;
+  }
+
+  // Clear cache when tasks or notes change
+  void _clearEventCache() {
+    _eventCache.clear();
   }
 
   List<Task> _getTasksForDay(DateTime day, List<Task> allTasks) {
@@ -41,10 +52,36 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     }).toList();
   }
 
+  // Cached event loader
+  List<dynamic> _getCachedEvents(DateTime day, List<Task> tasks, List<Note> notes) {
+    final key = DateTime(day.year, day.month, day.day);
+    
+    if (!_eventCache.containsKey(key)) {
+      final dayTasks = _getTasksForDay(day, tasks);
+      final dayNotes = _getNotesForDay(day, notes);
+      _eventCache[key] = [...dayTasks, ...dayNotes];
+    }
+    
+    return _eventCache[key]!;
+  }
+
   @override
   Widget build(BuildContext context) {
     final taskState = ref.watch(taskProvider);
     final noteState = ref.watch(noteProvider);
+    
+    // Clear cache when data changes
+    ref.listen(taskProvider, (previous, next) {
+      if (previous?.tasks != next.tasks) {
+        _clearEventCache();
+      }
+    });
+    
+    ref.listen(noteProvider, (previous, next) {
+      if (previous?.notes != next.notes) {
+        _clearEventCache();
+      }
+    });
     
     final selectedTasks = _selectedDay != null 
         ? _getTasksForDay(_selectedDay!, taskState.tasks)
@@ -84,11 +121,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             onPageChanged: (focusedDay) {
               _focusedDay = focusedDay;
             },
-            eventLoader: (day) {
-              final tasks = _getTasksForDay(day, taskState.tasks);
-              final notes = _getNotesForDay(day, noteState.notes);
-              return [...tasks, ...notes];
-            },
+            eventLoader: (day) => _getCachedEvents(day, taskState.tasks, noteState.notes),
             calendarStyle: CalendarStyle(
               todayDecoration: BoxDecoration(
                 color: AppColors.primary.withAlpha(100),
@@ -117,9 +150,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 children: [
                   const Icon(Icons.event, size: 20, color: AppColors.primary),
                   const SizedBox(width: AppSpacing.xs),
-                  H3(
-                    DateFormat('MMMM d, yyyy').format(_selectedDay!),
-                  ),
+                  H3(_dateFormat.format(_selectedDay!)),
                 ],
               ),
             ),
@@ -141,7 +172,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           ],
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        ...selectedTasks.map((task) => Card(
+                        // Use ListView.builder for better performance
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: selectedTasks.length,
+                          itemBuilder: (context, index) {
+                            final task = selectedTasks[index];
+                            return Card(
+                              key: ValueKey(task.id),
                               margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                               child: ListTile(
                                 leading: Checkbox(
@@ -163,7 +202,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                     ? Text(task.description)
                                     : null,
                               ),
-                            )),
+                            );
+                          },
+                        ),
                       ],
                       if (selectedTasks.isNotEmpty && selectedNotes.isNotEmpty)
                         const SizedBox(height: AppSpacing.lg),
@@ -176,7 +217,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           ],
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        ...selectedNotes.map((note) => Card(
+                        // Use ListView.builder for better performance
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: selectedNotes.length,
+                          itemBuilder: (context, index) {
+                            final note = selectedNotes[index];
+                            return Card(
+                              key: ValueKey(note.id),
                               margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                               child: ListTile(
                                 leading: const Icon(Icons.note_outlined, color: AppColors.primary),
@@ -189,7 +238,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                       )
                                     : null,
                               ),
-                            )),
+                            );
+                          },
+                        ),
                       ],
                     ],
                   ),

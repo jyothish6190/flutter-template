@@ -52,6 +52,7 @@ class _NoteListScreenState extends ConsumerState<NoteListScreen> {
                       itemBuilder: (context, index) {
                         final note = noteState.notes[index];
                         return GestureDetector(
+                          key: ValueKey(note.id),
                           onTap: () {
                              // Handle Edit (Not implemented yet)
                              _showNoteDialog(context, existingNote: note);

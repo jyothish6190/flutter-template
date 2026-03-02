@@ -9,24 +9,55 @@ class TaskState {
   final List<Task> tasks;
   final TaskFilter filter;
   final TaskSort sort;
+  final List<Task> _cachedFilteredTasks;
 
-  TaskState({
-    this.isLoading = false,
-    this.errorMessage,
-    this.tasks = const [],
-    this.filter = TaskFilter.all,
-    this.sort = TaskSort.dateDesc,
-  });
+  TaskState._({
+    required this.isLoading,
+    required this.errorMessage,
+    required this.tasks,
+    required this.filter,
+    required this.sort,
+    required List<Task> cachedFilteredTasks,
+  }) : _cachedFilteredTasks = cachedFilteredTasks;
 
-  // Derived getter for filtered/sorted tasks
-  List<Task> get filteredTasks {
-    var filtered = tasks;
+  // Factory constructor to compute filtered tasks once
+  factory TaskState({
+    bool isLoading = false,
+    String? errorMessage,
+    List<Task> tasks = const [],
+    TaskFilter filter = TaskFilter.all,
+    TaskSort sort = TaskSort.dateDesc,
+  }) {
+    return TaskState._(
+      isLoading: isLoading,
+      errorMessage: errorMessage,
+      tasks: tasks,
+      filter: filter,
+      sort: sort,
+      cachedFilteredTasks: _computeFilteredTasks(tasks, filter, sort),
+    );
+  }
+
+  // Optimized getter - returns pre-computed list
+  List<Task> get filteredTasks => _cachedFilteredTasks;
+
+  // Static method to compute filtered and sorted tasks
+  static List<Task> _computeFilteredTasks(
+    List<Task> tasks,
+    TaskFilter filter,
+    TaskSort sort,
+  ) {
+    // Filter
+    List<Task> filtered;
     if (filter == TaskFilter.active) {
       filtered = tasks.where((t) => !t.isCompleted).toList();
     } else if (filter == TaskFilter.completed) {
       filtered = tasks.where((t) => t.isCompleted).toList();
+    } else {
+      filtered = List<Task>.from(tasks);
     }
 
+    // Sort
     filtered.sort((a, b) {
       switch (sort) {
         case TaskSort.dateDesc:
@@ -37,7 +68,8 @@ class TaskState {
           return a.title.compareTo(b.title);
       }
     });
-    return filtered;
+
+    return List.unmodifiable(filtered); // Prevent external modifications
   }
 
   TaskState copyWith({
@@ -49,7 +81,7 @@ class TaskState {
   }) {
     return TaskState(
       isLoading: isLoading ?? this.isLoading,
-      errorMessage: errorMessage, // Reset error
+      errorMessage: errorMessage,
       tasks: tasks ?? this.tasks,
       filter: filter ?? this.filter,
       sort: sort ?? this.sort,
