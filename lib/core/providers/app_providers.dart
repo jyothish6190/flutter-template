@@ -2,26 +2,32 @@ import '../network/network_client.dart';
 import '../network/interceptors/logger_interceptor.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/repositories/user_repository.dart';
-import '../../data/datasources/user_remote_ds.dart';
+import '../../data/datasources/user_api.dart';
+import '../../data/adapters/user_rest_api.dart';
 import '../../data/repositories_impl/user_repo_impl.dart';
 import '../../domain/repositories/auth_repository.dart';
-import '../../data/datasources/auth_remote_ds.dart';
+import '../../data/datasources/auth_api.dart';
+import '../../data/adapters/auth_rest_api.dart';
 import '../../data/repositories_impl/auth_repo_impl.dart';
 import '../../domain/repositories/task_repository.dart';
-import '../../data/datasources/task_remote_ds.dart';
+import '../../data/datasources/task_api.dart';
+import '../../data/adapters/task_rest_api.dart';
 import '../../data/repositories_impl/task_repo_impl.dart';
 import '../../domain/repositories/note_repository.dart';
-import '../../data/datasources/note_remote_ds.dart';
+import '../../data/datasources/note_api.dart';
+import '../../data/adapters/note_rest_api.dart';
 import '../../data/repositories_impl/note_repo_impl.dart';
 import '../services/database_service.dart';
 import '../services/logger_service.dart';
+import '../services/app_logger.dart';
+import '../services/local_storage.dart';
 
-// Service Providers
-final loggerProvider = Provider<LoggerService>((ref) {
+// Service providers (abstract APIs + implementations)
+final loggerProvider = Provider<AppLogger>((ref) {
   return LoggerService.instance;
 });
 
-final databaseProvider = Provider<DatabaseService>((ref) {
+final databaseProvider = Provider<LocalStorage>((ref) {
   return DatabaseService.instance;
 });
 
@@ -33,48 +39,48 @@ final networkClientProvider = Provider<NetworkClient>((ref) {
   );
 });
 
-// Data Source Providers
-final userDataSourceProvider = Provider<UserRemoteDataSource>((ref) {
-  final database = ref.watch(databaseProvider);
-  final networkClient = ref.watch(networkClientProvider);
-  return UserRemoteDataSource(database, networkClient);
-});
-
-final authDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
+// Remote API providers (abstract type, concrete implementation)
+final taskApiProvider = Provider<TaskApi>((ref) {
   final networkClient = ref.watch(networkClientProvider);
   final logger = ref.watch(loggerProvider);
-  return AuthRemoteDataSource(networkClient, logger);
+  return TaskRestApi(networkClient, logger);
 });
 
-final taskDataSourceProvider = Provider<TaskRemoteDataSource>((ref) {
+final authApiProvider = Provider<AuthApi>((ref) {
   final networkClient = ref.watch(networkClientProvider);
   final logger = ref.watch(loggerProvider);
-  return TaskRemoteDataSource(networkClient, logger);
+  return AuthRestApi(networkClient, logger);
 });
 
-final noteDataSourceProvider = Provider<NoteRemoteDataSource>((ref) {
+final noteApiProvider = Provider<NoteApi>((ref) {
   final networkClient = ref.watch(networkClientProvider);
   final logger = ref.watch(loggerProvider);
-  return NoteRemoteDataSource(networkClient, logger);
+  return NoteRestApi(networkClient, logger);
 });
 
-// Repository Providers
+final userApiProvider = Provider<UserApi>((ref) {
+  final storage = ref.watch(databaseProvider);
+  final networkClient = ref.watch(networkClientProvider);
+  return UserRestApi(storage, networkClient);
+});
+
+// Repository providers (depend on APIs)
 final userRepositoryProvider = Provider<UserRepository>((ref) {
-  final dataSource = ref.watch(userDataSourceProvider);
-  return UserRepositoryImpl(dataSource);
+  final api = ref.watch(userApiProvider);
+  return UserRepositoryImpl(api);
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  final dataSource = ref.watch(authDataSourceProvider);
-  return AuthRepositoryImpl(dataSource);
+  final api = ref.watch(authApiProvider);
+  return AuthRepositoryImpl(api);
 });
 
 final taskRepositoryProvider = Provider<TaskRepository>((ref) {
-  final dataSource = ref.watch(taskDataSourceProvider);
-  return TaskRepositoryImpl(dataSource);
+  final api = ref.watch(taskApiProvider);
+  return TaskRepositoryImpl(api);
 });
 
 final noteRepositoryProvider = Provider<NoteRepository>((ref) {
-  final dataSource = ref.watch(noteDataSourceProvider);
-  return NoteRepositoryImpl(dataSource);
+  final api = ref.watch(noteApiProvider);
+  return NoteRepositoryImpl(api);
 });

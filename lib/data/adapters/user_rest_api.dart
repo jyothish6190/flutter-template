@@ -1,17 +1,19 @@
-import '../../core/services/database_service.dart';
+import '../../core/network/network_client.dart';
+import '../../core/services/local_storage.dart';
+import '../datasources/user_api.dart';
 import '../models/user_model.dart';
 
-import '../../core/network/network_client.dart';
-
-class UserRemoteDataSource {
-  final DatabaseService database;
+/// REST implementation of [UserApi]. Uses JSON placeholder (or any REST backend).
+class UserRestApi implements UserApi {
+  final LocalStorage storage;
   final NetworkClient networkClient;
 
-  UserRemoteDataSource(this.database, this.networkClient);
+  UserRestApi(this.storage, this.networkClient);
 
+  @override
   Future<List<UserModel>> fetchUsers({int limit = 10}) async {
     final response = await networkClient.get(
-      '/users', 
+      '/users',
       queryParameters: {'_limit': limit},
     );
     return (response.data as List)
@@ -19,27 +21,26 @@ class UserRemoteDataSource {
         .toList();
   }
 
+  @override
   Future<UserModel?> fetchUserById(String userId) async {
     try {
       final response = await networkClient.get('/users/$userId');
       return UserModel.fromJson(userId, response.data);
     } catch (_) {
-      // Return null or rethrow depending on requirements
-      // For this example, we assume 404 returns null
       return null;
     }
   }
 
+  @override
   Future<UserModel> createUser(UserModel user) async {
-    final response = await networkClient.post(
+    await networkClient.post(
       '/users',
       data: user.toJson(),
     );
-    // In a real app, the API would return the created object
-    // For this example, we just return the input user
     return user;
   }
 
+  @override
   Future<UserModel> updateUser(UserModel user) async {
     await networkClient.put(
       '/users/${user.id}',
@@ -48,9 +49,8 @@ class UserRemoteDataSource {
     return user;
   }
 
+  @override
   Future<void> deleteUser(String userId) async {
     await networkClient.delete('/users/$userId');
   }
-
-  
 }

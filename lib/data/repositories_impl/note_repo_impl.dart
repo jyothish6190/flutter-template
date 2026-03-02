@@ -1,18 +1,18 @@
 import '../../domain/entities/note.dart';
 import '../../domain/repositories/note_repository.dart';
-import '../datasources/note_remote_ds.dart';
+import '../datasources/note_api.dart';
 import '../models/note_model.dart';
 import '../../core/network/network_exception_handler.dart';
 
 class NoteRepositoryImpl implements NoteRepository {
-  final NoteRemoteDataSource remoteDataSource;
+  final NoteApi noteApi;
 
-  NoteRepositoryImpl(this.remoteDataSource);
+  NoteRepositoryImpl(this.noteApi);
 
   @override
   Future<List<Note>> getNotes() async {
     try {
-      final models = await remoteDataSource.fetchNotes();
+      final models = await noteApi.fetchNotes();
       return models.map((e) => e.toEntity()).toList();
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
@@ -22,7 +22,7 @@ class NoteRepositoryImpl implements NoteRepository {
   @override
   Future<Note> createNote(String title, String content, {DateTime? date}) async {
      try {
-      final model = await remoteDataSource.createNote(title, content, date: date);
+      final model = await noteApi.createNote(title, content, date: date);
       return model.toEntity();
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
@@ -33,7 +33,7 @@ class NoteRepositoryImpl implements NoteRepository {
   Future<Note> updateNote(Note note) async {
      try {
       final model = NoteModel.fromEntity(note);
-      final updated = await remoteDataSource.updateNote(model);
+      final updated = await noteApi.updateNote(model);
       return updated.toEntity();
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
@@ -43,7 +43,7 @@ class NoteRepositoryImpl implements NoteRepository {
   @override
   Future<void> deleteNote(String noteId) async {
      try {
-      await remoteDataSource.deleteNote(noteId);
+      await noteApi.deleteNote(noteId);
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
     }

@@ -1,17 +1,17 @@
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
-import '../datasources/auth_remote_ds.dart';
+import '../datasources/auth_api.dart';
 import '../../core/network/network_exception_handler.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  final AuthRemoteDataSource remoteDataSource;
+  final AuthApi authApi;
 
-  AuthRepositoryImpl(this.remoteDataSource);
+  AuthRepositoryImpl(this.authApi);
 
   @override
   Future<User> loginWithEmail(String email, String password) async {
     try {
-      final model = await remoteDataSource.loginWithEmail(email, password);
+      final model = await authApi.loginWithEmail(email, password);
       return model.toEntity();
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
@@ -21,7 +21,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<User> loginWithGoogle() async {
     try {
-      final model = await remoteDataSource.loginWithGoogle();
+      final model = await authApi.loginWithGoogle();
       return model.toEntity();
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
@@ -31,7 +31,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<User> loginWithFacebook() async {
     try {
-      final model = await remoteDataSource.loginWithFacebook();
+      final model = await authApi.loginWithFacebook();
       return model.toEntity();
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
@@ -41,7 +41,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<User> loginWithInstagram() async {
     try {
-      final model = await remoteDataSource.loginWithInstagram();
+      final model = await authApi.loginWithInstagram();
       return model.toEntity();
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
@@ -51,7 +51,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> requestPhoneOtp(String phoneNumber) async {
     try {
-      await remoteDataSource.requestPhoneOtp(phoneNumber);
+      await authApi.requestPhoneOtp(phoneNumber);
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
     }
@@ -60,7 +60,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<User> verifyPhoneOtp(String verificationId, String otp) async {
     try {
-      final model = await remoteDataSource.verifyPhoneOtp(verificationId, otp);
+      final model = await authApi.verifyPhoneOtp(verificationId, otp);
       return model.toEntity();
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
@@ -70,7 +70,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<User> signUp(String name, String email, String password) async {
     try {
-      final model = await remoteDataSource.signUp(name, email, password);
+      final model = await authApi.signUp(name, email, password);
       return model.toEntity();
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
@@ -80,7 +80,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> forgotPassword(String email) async {
     try {
-      await remoteDataSource.forgotPassword(email);
+      await authApi.forgotPassword(email);
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
     }
@@ -89,7 +89,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> resetPassword(String email, String newPassword, String token) async {
     try {
-      await remoteDataSource.resetPassword(email, newPassword, token);
+      await authApi.resetPassword(email, newPassword, token);
     } catch (e) {
       throw NetworkExceptionHandler.handle(e);
     }
@@ -97,6 +97,6 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    await remoteDataSource.logout();
+    await authApi.logout();
   }
 }

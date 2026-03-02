@@ -2,19 +2,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:flutter_clean_architecture_template/domain/entities/user.dart';
 import 'package:flutter_clean_architecture_template/data/models/user_model.dart';
-import 'package:flutter_clean_architecture_template/data/datasources/user_remote_ds.dart';
+import 'package:flutter_clean_architecture_template/data/datasources/user_api.dart';
 import 'package:flutter_clean_architecture_template/data/repositories_impl/user_repo_impl.dart';
 
-class MockUserRemoteDataSource extends Mock implements UserRemoteDataSource {}
+class MockUserApi extends Mock implements UserApi {}
 class MockUser extends Mock implements User {}
 
 void main() {
   late UserRepositoryImpl repository;
-  late MockUserRemoteDataSource mockRemoteDataSource;
+  late MockUserApi mockUserApi;
 
   setUp(() {
-    mockRemoteDataSource = MockUserRemoteDataSource();
-    repository = UserRepositoryImpl(mockRemoteDataSource);
+    mockUserApi = MockUserApi();
+    repository = UserRepositoryImpl(mockUserApi);
   });
 
   group('getUserById', () {
@@ -31,14 +31,14 @@ void main() {
       'should return user when the call to remote data source is successful',
       () async {
         // Arrange
-        when(() => mockRemoteDataSource.fetchUserById(tUserId))
+        when(() => mockUserApi.fetchUserById(tUserId))
             .thenAnswer((_) async => tUserModel);
 
         // Act
         final result = await repository.getUserById(tUserId);
 
         // Assert
-        verify(() => mockRemoteDataSource.fetchUserById(tUserId));
+        verify(() => mockUserApi.fetchUserById(tUserId));
         expect(result?.id, equals(tUser.id));
         expect(result?.email, equals(tUser.email));
       },
@@ -48,14 +48,14 @@ void main() {
       'should return null when the call to remote data source returns null',
       () async {
         // Arrange
-        when(() => mockRemoteDataSource.fetchUserById(tUserId))
+        when(() => mockUserApi.fetchUserById(tUserId))
             .thenAnswer((_) async => null);
 
         // Act
         final result = await repository.getUserById(tUserId);
 
         // Assert
-        verify(() => mockRemoteDataSource.fetchUserById(tUserId));
+        verify(() => mockUserApi.fetchUserById(tUserId));
         expect(result, isNull);
       },
     );

@@ -1,23 +1,26 @@
 import '../../core/network/network_client.dart';
-import '../../core/services/logger_service.dart';
+import '../../core/services/app_logger.dart';
+import '../datasources/task_api.dart';
 import '../models/task_model.dart';
 
-class TaskRemoteDataSource {
+/// REST implementation of [TaskApi]. Uses JSON placeholder (or any REST backend).
+class TaskRestApi implements TaskApi {
   final NetworkClient networkClient;
-  final LoggerService logger;
+  final AppLogger logger;
 
-  TaskRemoteDataSource(this.networkClient, this.logger);
+  TaskRestApi(this.networkClient, this.logger);
 
+  @override
   Future<List<TaskModel>> fetchTasks() async {
-    // using jsonplaceholder /todos endpoint for demo
     final response = await networkClient.get('/todos', queryParameters: {'_limit': 10});
     return (response.data as List)
         .map((e) => TaskModel.fromJson(e))
         .toList();
   }
 
+  @override
   Future<TaskModel> createTask(String title, String description, {DateTime? dueDate}) async {
-    final response = await networkClient.post(
+    await networkClient.post(
       '/todos',
       data: {
         'title': title,
@@ -26,17 +29,17 @@ class TaskRemoteDataSource {
         'userId': 1,
       },
     );
-    // Jsonplaceholder just returns id 201
     return TaskModel(
-        id: '${DateTime.now().millisecondsSinceEpoch}', // Generate Mock ID
-        title: title,
-        description: description,
-        isCompleted: false,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        dueDate: dueDate?.millisecondsSinceEpoch,
+      id: '${DateTime.now().millisecondsSinceEpoch}',
+      title: title,
+      description: description,
+      isCompleted: false,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+      dueDate: dueDate?.millisecondsSinceEpoch,
     );
   }
 
+  @override
   Future<TaskModel> updateTask(TaskModel task) async {
     await networkClient.put(
       '/todos/${task.id}',
@@ -45,6 +48,7 @@ class TaskRemoteDataSource {
     return task;
   }
 
+  @override
   Future<void> deleteTask(String taskId) async {
     await networkClient.delete('/todos/$taskId');
   }

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/entities/task.dart';
 import '../../../core/providers/app_providers.dart';
-import '../../../core/services/logger_service.dart';
+import '../../../core/services/app_logger.dart';
 
 class TaskState {
   final bool isLoading;
@@ -93,7 +93,7 @@ enum TaskFilter { all, active, completed }
 enum TaskSort { dateDesc, dateAsc, titleAsc }
 
 class TaskNotifier extends Notifier<TaskState> {
-  late final LoggerService _logger;
+  late final AppLogger _logger;
 
   @override
   TaskState build() {

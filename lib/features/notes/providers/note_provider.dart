@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/entities/note.dart';
 import '../../../core/providers/app_providers.dart';
-import '../../../core/services/logger_service.dart';
+import '../../../core/services/app_logger.dart';
 
 class NoteState {
   final bool isLoading;
@@ -28,7 +28,7 @@ class NoteState {
 }
 
 class NoteNotifier extends Notifier<NoteState> {
-  late final LoggerService _logger;
+  late final AppLogger _logger;
 
   @override
   NoteState build() {

@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/services/logger_service.dart';
+import '../../../core/services/app_logger.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../domain/usecases/login_usecase.dart';
 import '../../../domain/entities/user.dart';
@@ -32,7 +32,7 @@ class AuthState {
 
 class AuthNotifier extends Notifier<AuthState> {
   late final LoginUseCase _loginUseCase;
-  late final LoggerService _logger;
+  late final AppLogger _logger;
 
   @override
   AuthState build() {

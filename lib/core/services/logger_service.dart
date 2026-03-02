@@ -1,6 +1,9 @@
 import 'package:logging/logging.dart';
 
-class LoggerService {
+import 'app_logger.dart';
+
+/// Console implementation of [AppLogger]. Adapts the logging package to app logging.
+class LoggerService implements AppLogger {
   static final LoggerService _instance = LoggerService._internal();
   static LoggerService get instance => _instance;
   late final Logger _logger;
@@ -15,8 +18,13 @@ class LoggerService {
     });
   }
 
+  @override
   void info(String message) => _logger.info(message);
+
+  @override
   void warning(String message) => _logger.warning(message);
+
+  @override
   void error(String message, [Object? error, StackTrace? stackTrace]) =>
       _logger.severe(message, error, stackTrace);
 }

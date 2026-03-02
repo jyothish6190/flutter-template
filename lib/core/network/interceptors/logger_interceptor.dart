@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import '../../services/logger_service.dart';
+import '../../services/app_logger.dart';
 
 class LoggerInterceptor extends Interceptor {
-  final LoggerService logger;
+  final AppLogger logger;
 
   LoggerInterceptor(this.logger);
 
