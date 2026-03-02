@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../features/auth/screens/signup_screen.dart';
-import '../../features/auth/screens/forgot_password_screen.dart';
-import '../../features/auth/screens/otp_screen.dart';
+import '../../features/auth/signup/signup_screen.dart';
+import '../../features/auth/forgot_password/forgot_password_screen.dart';
+import '../../features/auth/otp/otp_screen.dart';
 
 // Extension to partial file, merging into main router
 class AuthRoutes {

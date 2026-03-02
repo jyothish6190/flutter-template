@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_clean_architecture_template/features/auth/screens/login_screen.dart';
+import 'package:flutter_clean_architecture_template/features/auth/login/login_screen.dart';
 
 void main() {
   testWidgets('LoginScreen displays correctly', (WidgetTester tester) async {
