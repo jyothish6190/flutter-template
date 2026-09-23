@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/error/result.dart';
 import '../../../core/providers/core_providers.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/services/app_logger.dart';
 import '../../../domain/entities/user.dart';
 import '../../../domain/usecases/login_usecase.dart';
@@ -27,11 +30,13 @@ class AuthState {
 class AuthNotifier extends Notifier<AuthState> {
   late final LoginUseCase _loginUseCase;
   late final AppLogger _logger;
+  late final AnalyticsService _analytics;
 
   @override
   AuthState build() {
     _loginUseCase = ref.watch(loginUseCaseProvider);
     _logger = ref.watch(loggerProvider);
+    _analytics = ref.watch(analyticsProvider);
     return AuthState();
   }
 
@@ -44,8 +49,15 @@ class AuthNotifier extends Notifier<AuthState> {
       case Success(:final value):
         state = state.copyWith(isLoading: false, user: value);
         _logger.info('Login successful for $email');
+        unawaited(_analytics.logLogin());
       case Err(:final error):
         _logger.error('Login failed', error);
+        unawaited(
+          _analytics.logEvent(
+            'login_failed',
+            parameters: {'reason': error.runtimeType.toString()},
+          ),
+        );
         state = state.copyWith(isLoading: false, errorMessage: error.message);
     }
   }

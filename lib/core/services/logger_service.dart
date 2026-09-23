@@ -1,18 +1,27 @@
+import 'dart:async';
+
 import 'package:logging/logging.dart';
 
+import '../error/failures.dart';
 import 'app_logger.dart';
+import 'crash_reporter.dart';
 
-/// Console implementation of [AppLogger]. Adapts the logging package to app logging.
+/// Console logger. [ServerFailure] and unexpected errors are forwarded to
+/// [CrashReporter]; offline and cache failures stay local.
 class LoggerService implements AppLogger {
-  static final LoggerService _instance = LoggerService._internal();
-  static LoggerService get instance => _instance;
-  late final Logger _logger;
+  LoggerService(this._crashReporter) : _logger = Logger('App') {
+    _ensureConsoleListener();
+  }
 
-  LoggerService._internal() {
-    _logger = Logger('App');
+  final CrashReporter _crashReporter;
+  final Logger _logger;
+  static bool _listening = false;
+
+  static void _ensureConsoleListener() {
+    if (_listening) return;
+    _listening = true;
     Logger.root.level = Level.ALL;
     Logger.root.onRecord.listen((record) {
-      // In production, you might want to send this to a remote logging service
       // ignore: avoid_print
       print('${record.level.name}: ${record.time}: ${record.message}');
     });
@@ -25,6 +34,11 @@ class LoggerService implements AppLogger {
   void warning(String message) => _logger.warning(message);
 
   @override
-  void error(String message, [Object? error, StackTrace? stackTrace]) =>
-      _logger.severe(message, error, stackTrace);
+  void error(String message, [Object? error, StackTrace? stackTrace]) {
+    _logger.severe(message, error, stackTrace);
+    if (error == null || error is NetworkFailure || error is CacheFailure) {
+      return;
+    }
+    unawaited(_crashReporter.recordError(error, stackTrace, reason: message));
+  }
 }
