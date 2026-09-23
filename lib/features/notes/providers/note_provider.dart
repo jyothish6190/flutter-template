@@ -1,18 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../domain/entities/note.dart';
-import '../../../core/providers/app_providers.dart';
+import '../../../core/error/result.dart';
+import '../../../core/providers/core_providers.dart';
 import '../../../core/services/app_logger.dart';
+import '../../../domain/entities/note.dart';
+import 'note_data_providers.dart';
 
 class NoteState {
   final bool isLoading;
   final String? errorMessage;
   final List<Note> notes;
 
-  NoteState({
-    this.isLoading = false,
-    this.errorMessage,
-    this.notes = const [],
-  });
+  NoteState({this.isLoading = false, this.errorMessage, this.notes = const []});
 
   NoteState copyWith({
     bool? isLoading,
@@ -38,60 +36,67 @@ class NoteNotifier extends Notifier<NoteState> {
 
   Future<void> fetchNotes() async {
     state = state.copyWith(isLoading: true, errorMessage: null);
-    try {
-      final repo = ref.read(noteRepositoryProvider);
-      final notes = await repo.getNotes();
-      state = state.copyWith(isLoading: false, notes: notes);
-    } catch (e, st) {
-      _logger.error('Fetch notes failed', e, st);
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+    final result = await ref.read(noteRepositoryProvider).getNotes();
+    switch (result) {
+      case Success(:final value):
+        state = state.copyWith(isLoading: false, notes: value);
+      case Err(:final error):
+        _logger.error('Fetch notes failed', error);
+        state = state.copyWith(isLoading: false, errorMessage: error.message);
     }
   }
 
   Future<void> addNote(String title, String content, {DateTime? date}) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
-    try {
-      final repo = ref.read(noteRepositoryProvider);
-      final newNote = await repo.createNote(title, content, date: date);
-      state = state.copyWith(
-        isLoading: false,
-        notes: [newNote, ...state.notes],
-      );
-    } catch (e, st) {
-      _logger.error('Add note failed', e, st);
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+    final result = await ref
+        .read(noteRepositoryProvider)
+        .createNote(title, content, date: date);
+    switch (result) {
+      case Success(:final value):
+        state = state.copyWith(
+          isLoading: false,
+          notes: [value, ...state.notes],
+        );
+      case Err(:final error):
+        _logger.error('Add note failed', error);
+        state = state.copyWith(isLoading: false, errorMessage: error.message);
     }
   }
 
-    Future<void> updateNote(Note note) async {
+  Future<void> updateNote(Note note) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
-    try {
-      final repo = ref.read(noteRepositoryProvider);
-      final updatedNote = await repo.updateNote(note);
-      
-      final updatedList = state.notes.map((n) => n.id == note.id ? updatedNote : n).toList();
-      state = state.copyWith(isLoading: false, notes: updatedList);
-    } catch (e, st) {
-      _logger.error('Update note failed', e, st);
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+    final result = await ref.read(noteRepositoryProvider).updateNote(note);
+    switch (result) {
+      case Success(:final value):
+        final updatedList =
+            state.notes.map((n) => n.id == note.id ? value : n).toList();
+        state = state.copyWith(isLoading: false, notes: updatedList);
+      case Err(:final error):
+        _logger.error('Update note failed', error);
+        state = state.copyWith(isLoading: false, errorMessage: error.message);
     }
   }
 
   Future<void> deleteNote(String noteId) async {
-    // Optimistic
     final previousList = state.notes;
     state = state.copyWith(
-      notes: state.notes.where((n) => n.id != noteId).toList()
+      notes: state.notes.where((n) => n.id != noteId).toList(),
     );
 
-    try {
-      final repo = ref.read(noteRepositoryProvider);
-      await repo.deleteNote(noteId);
-    } catch (e, st) {
-      _logger.error('Delete note failed', e, st);
-      state = state.copyWith(notes: previousList, errorMessage: 'Failed to delete note');
+    final result = await ref.read(noteRepositoryProvider).deleteNote(noteId);
+    switch (result) {
+      case Success():
+        break;
+      case Err(:final error):
+        _logger.error('Delete note failed', error);
+        state = state.copyWith(
+          notes: previousList,
+          errorMessage: error.message,
+        );
     }
   }
 }
 
-final noteProvider = NotifierProvider<NoteNotifier, NoteState>(NoteNotifier.new);
+final noteProvider = NotifierProvider<NoteNotifier, NoteState>(
+  NoteNotifier.new,
+);

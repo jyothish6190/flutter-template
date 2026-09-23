@@ -12,14 +12,21 @@ class TaskRestApi implements TaskApi {
 
   @override
   Future<List<TaskModel>> fetchTasks() async {
-    final response = await networkClient.get('/todos', queryParameters: {'_limit': 10});
+    final response = await networkClient.get(
+      '/todos',
+      queryParameters: {'_limit': 10},
+    );
     return (response.data as List)
-        .map((e) => TaskModel.fromJson(e))
+        .map((e) => TaskModel.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
   }
 
   @override
-  Future<TaskModel> createTask(String title, String description, {DateTime? dueDate}) async {
+  Future<TaskModel> createTask(
+    String title,
+    String description, {
+    DateTime? dueDate,
+  }) async {
     await networkClient.post(
       '/todos',
       data: {
@@ -41,10 +48,7 @@ class TaskRestApi implements TaskApi {
 
   @override
   Future<TaskModel> updateTask(TaskModel task) async {
-    await networkClient.put(
-      '/todos/${task.id}',
-      data: task.toJson(),
-    );
+    await networkClient.put('/todos/${task.id}', data: task.toJson());
     return task;
   }
 

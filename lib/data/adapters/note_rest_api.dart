@@ -12,21 +12,24 @@ class NoteRestApi implements NoteApi {
 
   @override
   Future<List<NoteModel>> fetchNotes() async {
-    final response = await networkClient.get('/posts', queryParameters: {'_limit': 10});
+    final response = await networkClient.get(
+      '/posts',
+      queryParameters: {'_limit': 10},
+    );
     return (response.data as List)
-        .map((e) => NoteModel.fromJson(e))
+        .map((e) => NoteModel.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
   }
 
   @override
-  Future<NoteModel> createNote(String title, String content, {DateTime? date}) async {
+  Future<NoteModel> createNote(
+    String title,
+    String content, {
+    DateTime? date,
+  }) async {
     await networkClient.post(
       '/posts',
-      data: {
-        'title': title,
-        'body': content,
-        'userId': 1,
-      },
+      data: {'title': title, 'body': content, 'userId': 1},
     );
     return NoteModel(
       id: '${DateTime.now().millisecondsSinceEpoch}',
@@ -40,10 +43,7 @@ class NoteRestApi implements NoteApi {
 
   @override
   Future<NoteModel> updateNote(NoteModel note) async {
-    await networkClient.put(
-      '/posts/${note.id}',
-      data: note.toJson(),
-    );
+    await networkClient.put('/posts/${note.id}', data: note.toJson());
     return note;
   }
 

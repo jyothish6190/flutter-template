@@ -1,8 +1,10 @@
+import '../../core/error/failures.dart';
+import '../../core/error/result.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/repositories/task_repository.dart';
 import '../datasources/task_api.dart';
 import '../models/task_model.dart';
-import '../../core/network/network_exception_handler.dart';
+import 'repository_guard.dart';
 
 class TaskRepositoryImpl implements TaskRepository {
   final TaskApi taskApi;
@@ -10,42 +12,39 @@ class TaskRepositoryImpl implements TaskRepository {
   TaskRepositoryImpl(this.taskApi);
 
   @override
-  Future<List<Task>> getTasks() async {
-    try {
+  Future<Result<List<Task>, Failure>> getTasks() {
+    return guard(() async {
       final models = await taskApi.fetchTasks();
-      return models.map((e) => e.toEntity()).toList();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+      return models.map((model) => model.toEntity()).toList();
+    });
   }
 
   @override
-  Future<Task> createTask(String title, String description, {DateTime? dueDate}) async {
-     try {
-      final model = await taskApi.createTask(title, description, dueDate: dueDate);
+  Future<Result<Task, Failure>> createTask(
+    String title,
+    String description, {
+    DateTime? dueDate,
+  }) {
+    return guard(() async {
+      final model = await taskApi.createTask(
+        title,
+        description,
+        dueDate: dueDate,
+      );
       return model.toEntity();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+    });
   }
 
   @override
-  Future<Task> updateTask(Task task) async {
-     try {
-      final model = TaskModel.fromEntity(task);
-      final updated = await taskApi.updateTask(model);
+  Future<Result<Task, Failure>> updateTask(Task task) {
+    return guard(() async {
+      final updated = await taskApi.updateTask(TaskModel.fromEntity(task));
       return updated.toEntity();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+    });
   }
 
   @override
-  Future<void> deleteTask(String taskId) async {
-     try {
-      await taskApi.deleteTask(taskId);
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+  Future<Result<Unit, Failure>> deleteTask(String taskId) {
+    return guardUnit(() => taskApi.deleteTask(taskId));
   }
 }

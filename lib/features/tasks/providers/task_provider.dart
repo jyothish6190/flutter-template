@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../domain/entities/task.dart';
-import '../../../core/providers/app_providers.dart';
+import '../../../core/error/result.dart';
+import '../../../core/providers/core_providers.dart';
 import '../../../core/services/app_logger.dart';
+import '../../../domain/entities/task.dart';
+import 'task_data_providers.dart';
 
 class TaskState {
   final bool isLoading;
@@ -90,6 +92,7 @@ class TaskState {
 }
 
 enum TaskFilter { all, active, completed }
+
 enum TaskSort { dateDesc, dateAsc, titleAsc }
 
 class TaskNotifier extends Notifier<TaskState> {
@@ -103,32 +106,35 @@ class TaskNotifier extends Notifier<TaskState> {
 
   Future<void> fetchTasks() async {
     state = state.copyWith(isLoading: true, errorMessage: null);
-    try {
-      final repo = ref.read(taskRepositoryProvider);
-      final tasks = await repo.getTasks();
-      state = state.copyWith(isLoading: false, tasks: tasks);
-    } catch (e, st) {
-      _logger.error('Fetch tasks failed', e, st);
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+    final result = await ref.read(taskRepositoryProvider).getTasks();
+    switch (result) {
+      case Success(:final value):
+        state = state.copyWith(isLoading: false, tasks: value);
+      case Err(:final error):
+        _logger.error('Fetch tasks failed', error);
+        state = state.copyWith(isLoading: false, errorMessage: error.message);
     }
   }
 
-  Future<void> addTask(String title, String description, {DateTime? dueDate}) async {
+  Future<void> addTask(
+    String title,
+    String description, {
+    DateTime? dueDate,
+  }) async {
     _logger.info("Adding task $title");
     state = state.copyWith(isLoading: true, errorMessage: null);
-    try {
-      final repo = ref.read(taskRepositoryProvider);
-      // Hack: Passing description + date string to mock repo just so it might stick? 
-      // No, better to update repo interface properly.
-      // I will assume repo.createTask will be updated to accept dueDate
-      final newTask = await repo.createTask(title, description, dueDate: dueDate);
-      state = state.copyWith(
-        isLoading: false,
-        tasks: [...state.tasks, newTask],
-      );
-    } catch (e, st) {
-      _logger.error('Add task failed', e, st);
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+    final result = await ref
+        .read(taskRepositoryProvider)
+        .createTask(title, description, dueDate: dueDate);
+    switch (result) {
+      case Success(:final value):
+        state = state.copyWith(
+          isLoading: false,
+          tasks: [...state.tasks, value],
+        );
+      case Err(:final error):
+        _logger.error('Add task failed', error);
+        state = state.copyWith(isLoading: false, errorMessage: error.message);
     }
   }
 
@@ -138,19 +144,24 @@ class TaskNotifier extends Notifier<TaskState> {
 
     final task = state.tasks[taskIndex];
     final updatedTask = task.copyWith(isCompleted: !task.isCompleted);
-    
+
     // Optimistic update
     final updatedList = List<Task>.from(state.tasks)..[taskIndex] = updatedTask;
     state = state.copyWith(tasks: updatedList);
 
-    try {
-       final repo = ref.read(taskRepositoryProvider);
-       await repo.updateTask(updatedTask);
-    } catch (e, st) {
-      _logger.error('Toggle task failed', e, st);
-      // Revert on failure
-      final revertedList = List<Task>.from(state.tasks)..[taskIndex] = task;
-      state = state.copyWith(tasks: revertedList, errorMessage: 'Failed to update task');
+    final result = await ref
+        .read(taskRepositoryProvider)
+        .updateTask(updatedTask);
+    switch (result) {
+      case Success():
+        break;
+      case Err(:final error):
+        _logger.error('Toggle task failed', error);
+        final revertedList = List<Task>.from(state.tasks)..[taskIndex] = task;
+        state = state.copyWith(
+          tasks: revertedList,
+          errorMessage: error.message,
+        );
     }
   }
 
@@ -159,19 +170,23 @@ class TaskNotifier extends Notifier<TaskState> {
     if (taskIndex == -1) return;
 
     final previousTask = state.tasks[taskIndex];
-    
+
     // Optimistic update
     final updatedList = List<Task>.from(state.tasks)..[taskIndex] = task;
     state = state.copyWith(tasks: updatedList);
 
-    try {
-      final repo = ref.read(taskRepositoryProvider);
-      await repo.updateTask(task);
-    } catch (e, st) {
-      _logger.error('Update task failed', e, st);
-      // Revert on failure
-      final revertedList = List<Task>.from(state.tasks)..[taskIndex] = previousTask;
-      state = state.copyWith(tasks: revertedList, errorMessage: 'Failed to update task');
+    final result = await ref.read(taskRepositoryProvider).updateTask(task);
+    switch (result) {
+      case Success():
+        break;
+      case Err(:final error):
+        _logger.error('Update task failed', error);
+        final revertedList = List<Task>.from(state.tasks)
+          ..[taskIndex] = previousTask;
+        state = state.copyWith(
+          tasks: revertedList,
+          errorMessage: error.message,
+        );
     }
   }
 
@@ -179,16 +194,19 @@ class TaskNotifier extends Notifier<TaskState> {
     // Optimistic update
     final previousList = state.tasks;
     state = state.copyWith(
-      tasks: state.tasks.where((t) => t.id != taskId).toList()
+      tasks: state.tasks.where((t) => t.id != taskId).toList(),
     );
 
-    try {
-      final repo = ref.read(taskRepositoryProvider);
-      await repo.deleteTask(taskId);
-    } catch (e, st) {
-      _logger.error('Delete task failed', e, st);
-      // Revert
-      state = state.copyWith(tasks: previousList, errorMessage: 'Failed to delete task');
+    final result = await ref.read(taskRepositoryProvider).deleteTask(taskId);
+    switch (result) {
+      case Success():
+        break;
+      case Err(:final error):
+        _logger.error('Delete task failed', error);
+        state = state.copyWith(
+          tasks: previousList,
+          errorMessage: error.message,
+        );
     }
   }
 
@@ -201,4 +219,6 @@ class TaskNotifier extends Notifier<TaskState> {
   }
 }
 
-final taskProvider = NotifierProvider<TaskNotifier, TaskState>(TaskNotifier.new);
+final taskProvider = NotifierProvider<TaskNotifier, TaskState>(
+  TaskNotifier.new,
+);

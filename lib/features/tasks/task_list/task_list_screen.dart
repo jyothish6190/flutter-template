@@ -36,13 +36,12 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
     return TaskListPresenter(
       data: data,
       onSortChanged: (sort) => ref.read(taskProvider.notifier).setSort(sort),
-      onFilterChanged: (filter) =>
-          ref.read(taskProvider.notifier).setFilter(filter),
+      onFilterChanged:
+          (filter) => ref.read(taskProvider.notifier).setFilter(filter),
       onTaskTap: (task) {
         context.pushNamed(
           RouteNames.taskDetail,
           pathParameters: {'id': task.id},
-          extra: task,
         );
       },
       onToggleTask: (id) => ref.read(taskProvider.notifier).toggleTask(id),
@@ -55,17 +54,16 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
   void _showAddTaskDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => AddTaskDialogPresenter(
-        onAdd: (title, description, dueDate) {
-          ref.read(taskProvider.notifier).addTask(
-                title,
-                description,
-                dueDate: dueDate,
-              );
-          Navigator.pop(ctx);
-        },
-        onCancel: () => Navigator.pop(ctx),
-      ),
+      builder:
+          (ctx) => AddTaskDialogPresenter(
+            onAdd: (title, description, dueDate) {
+              ref
+                  .read(taskProvider.notifier)
+                  .addTask(title, description, dueDate: dueDate);
+              Navigator.pop(ctx);
+            },
+            onCancel: () => Navigator.pop(ctx),
+          ),
     );
   }
 }

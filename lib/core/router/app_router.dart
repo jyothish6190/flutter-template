@@ -15,7 +15,6 @@ import '../../features/settings/settings_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
 import '../widgets/scaffold_with_navbar.dart';
 import 'auth_routes.dart';
-import '../../domain/entities/task.dart';
 
 class RouteNames {
   static const String tasks = 'tasks';
@@ -46,9 +45,9 @@ class AppRouter {
               GoRoute(
                 name: RouteNames.tasks,
                 path: '/',
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: TaskListScreen(),
-                ),
+                pageBuilder:
+                    (context, state) =>
+                        const NoTransitionPage(child: TaskListScreen()),
               ),
             ],
           ),
@@ -58,9 +57,9 @@ class AppRouter {
               GoRoute(
                 name: RouteNames.notes,
                 path: '/notes',
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: NoteListScreen(),
-                ),
+                pageBuilder:
+                    (context, state) =>
+                        const NoTransitionPage(child: NoteListScreen()),
               ),
             ],
           ),
@@ -70,21 +69,21 @@ class AppRouter {
               GoRoute(
                 name: RouteNames.calendar,
                 path: '/calendar',
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: CalendarScreen(),
-                ),
+                pageBuilder:
+                    (context, state) =>
+                        const NoTransitionPage(child: CalendarScreen()),
               ),
             ],
           ),
           // Branch D: Profile
           StatefulShellBranch(
             routes: [
-               GoRoute(
+              GoRoute(
                 name: RouteNames.profile,
                 path: '/profile',
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: ProfileScreen(),
-                ),
+                pageBuilder:
+                    (context, state) =>
+                        const NoTransitionPage(child: ProfileScreen()),
               ),
             ],
           ),
@@ -95,7 +94,7 @@ class AppRouter {
         name: RouteNames.settings,
         path: '/settings',
         pageBuilder: (context, state) {
-           return PageTransitions.slideRight(
+          return PageTransitions.slideRight(
             context: context,
             state: state,
             child: const SettingsScreen(),
@@ -106,7 +105,7 @@ class AppRouter {
         name: RouteNames.notifications,
         path: '/notifications',
         pageBuilder: (context, state) {
-           return PageTransitions.slideRight(
+          return PageTransitions.slideRight(
             context: context,
             state: state,
             child: const NotificationScreen(),
@@ -117,11 +116,11 @@ class AppRouter {
         name: RouteNames.taskDetail,
         path: '/task/:id',
         pageBuilder: (context, state) {
-          final task = state.extra as Task;
+          final taskId = state.pathParameters['id']!;
           return PageTransitions.slideRight(
             context: context,
             state: state,
-            child: TaskDetailScreen(task: task),
+            child: TaskDetailScreen(taskId: taskId),
           );
         },
       ),

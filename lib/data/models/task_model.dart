@@ -1,53 +1,39 @@
-import 'package:flutter_clean_architecture_template/domain/entities/task.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class TaskModel {
-  final String id;
-  final String title;
-  final String description;
-  final bool isCompleted;
-  final int createdAt;
-  final int? dueDate;
+import '../../domain/entities/task.dart';
 
-  TaskModel({
-    required this.id,
-    required this.title,
-    required this.description,
-    required this.isCompleted,
-    required this.createdAt,
-    this.dueDate,
-  });
+part 'task_model.freezed.dart';
+part 'task_model.g.dart';
 
-  factory TaskModel.fromJson(Map<String, dynamic> json) {
-    return TaskModel(
-      id: json['id'].toString(),
-      title: json['title'] ?? '',
-      description: json['body'] ?? '', // Mapping body to description for jsonplaceholder
-      isCompleted: json['completed'] ?? false,
-      createdAt: DateTime.now().millisecondsSinceEpoch,
-      dueDate: json['dueDate'], // Assuming backend would return this
-    );
-  }
+Map<String, dynamic> _normalizeTaskJson(Map<String, dynamic> json) {
+  return {
+    'id': json['id']?.toString() ?? '',
+    'title': json['title'] ?? '',
+    'body': json['body'] ?? json['description'] ?? '',
+    'completed': json['completed'] == true || json['isCompleted'] == true,
+    'createdAt':
+        json['createdAt'] is int
+            ? json['createdAt']
+            : DateTime.now().millisecondsSinceEpoch,
+    'dueDate': json['dueDate'] is int ? json['dueDate'] : null,
+  };
+}
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'title': title,
-      'body': description,
-      'completed': isCompleted,
-      'dueDate': dueDate,
-    };
-  }
+@freezed
+abstract class TaskModel with _$TaskModel {
+  const TaskModel._();
 
-  Task toEntity() {
-    return Task(
-      id: id,
-      title: title,
-      description: description,
-      isCompleted: isCompleted,
-      createdAt: DateTime.fromMillisecondsSinceEpoch(createdAt),
-      dueDate: dueDate != null ? DateTime.fromMillisecondsSinceEpoch(dueDate!) : null,
-    );
-  }
+  const factory TaskModel({
+    required String id,
+    required String title,
+    @JsonKey(name: 'body') required String description,
+    @JsonKey(name: 'completed') @Default(false) bool isCompleted,
+    required int createdAt,
+    int? dueDate,
+  }) = _TaskModel;
+
+  factory TaskModel.fromJson(Map<String, dynamic> json) =>
+      _$TaskModelFromJson(_normalizeTaskJson(json));
 
   factory TaskModel.fromEntity(Task task) {
     return TaskModel(
@@ -57,6 +43,20 @@ class TaskModel {
       isCompleted: task.isCompleted,
       createdAt: task.createdAt.millisecondsSinceEpoch,
       dueDate: task.dueDate?.millisecondsSinceEpoch,
+    );
+  }
+
+  Task toEntity() {
+    return Task(
+      id: id,
+      title: title,
+      description: description,
+      isCompleted: isCompleted,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(createdAt),
+      dueDate:
+          dueDate == null
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(dueDate!),
     );
   }
 }

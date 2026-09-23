@@ -1,3 +1,5 @@
+import '../../core/error/failures.dart';
+import '../../core/error/result.dart';
 import '../entities/user.dart';
 import '../repositories/user_repository.dart';
 import 'usecase.dart';
@@ -14,7 +16,7 @@ class LoginUseCase implements UseCase<User, LoginParams> {
   LoginUseCase(this.repository);
 
   @override
-  Future<User> call(LoginParams params) {
+  Future<Result<User, Failure>> call(LoginParams params) {
     return repository.login(params.email, params.password);
   }
 }

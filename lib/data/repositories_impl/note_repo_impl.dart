@@ -1,8 +1,10 @@
+import '../../core/error/failures.dart';
+import '../../core/error/result.dart';
 import '../../domain/entities/note.dart';
 import '../../domain/repositories/note_repository.dart';
 import '../datasources/note_api.dart';
 import '../models/note_model.dart';
-import '../../core/network/network_exception_handler.dart';
+import 'repository_guard.dart';
 
 class NoteRepositoryImpl implements NoteRepository {
   final NoteApi noteApi;
@@ -10,42 +12,35 @@ class NoteRepositoryImpl implements NoteRepository {
   NoteRepositoryImpl(this.noteApi);
 
   @override
-  Future<List<Note>> getNotes() async {
-    try {
+  Future<Result<List<Note>, Failure>> getNotes() {
+    return guard(() async {
       final models = await noteApi.fetchNotes();
-      return models.map((e) => e.toEntity()).toList();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+      return models.map((model) => model.toEntity()).toList();
+    });
   }
 
   @override
-  Future<Note> createNote(String title, String content, {DateTime? date}) async {
-     try {
+  Future<Result<Note, Failure>> createNote(
+    String title,
+    String content, {
+    DateTime? date,
+  }) {
+    return guard(() async {
       final model = await noteApi.createNote(title, content, date: date);
       return model.toEntity();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+    });
   }
 
   @override
-  Future<Note> updateNote(Note note) async {
-     try {
-      final model = NoteModel.fromEntity(note);
-      final updated = await noteApi.updateNote(model);
+  Future<Result<Note, Failure>> updateNote(Note note) {
+    return guard(() async {
+      final updated = await noteApi.updateNote(NoteModel.fromEntity(note));
       return updated.toEntity();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+    });
   }
 
   @override
-  Future<void> deleteNote(String noteId) async {
-     try {
-      await noteApi.deleteNote(noteId);
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+  Future<Result<Unit, Failure>> deleteNote(String noteId) {
+    return guardUnit(() => noteApi.deleteNote(noteId));
   }
 }

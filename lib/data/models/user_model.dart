@@ -1,46 +1,38 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../../domain/entities/user.dart';
 
-class UserModel extends User {
-  UserModel({
+part 'user_model.freezed.dart';
+part 'user_model.g.dart';
+
+Map<String, dynamic> _normalizeUserJson(Map<String, dynamic> json) {
+  return {
+    'id': json['id']?.toString() ?? '',
+    'email': json['email'] ?? '',
+    'displayName': json['displayName'],
+    'photoUrl': json['photoUrl'],
+    'createdAt': json['createdAt'] is int ? json['createdAt'] : 0,
+    'lastLoginAt': json['lastLoginAt'] is int ? json['lastLoginAt'] : 0,
+    'isAnonymous': json['isAnonymous'] == true,
+  };
+}
+
+@freezed
+abstract class UserModel with _$UserModel {
+  const UserModel._();
+
+  const factory UserModel({
     required String id,
-    required String email, // Fixed param
+    required String email,
     String? displayName,
     String? photoUrl,
     required int createdAt,
     required int lastLoginAt,
-    bool isAnonymous = false,
-  }) : super(
-          id: id,
-          email: email,
-          displayName: displayName,
-          photoUrl: photoUrl,
-          createdAt: createdAt,
-          lastLoginAt: lastLoginAt,
-          isAnonymous: isAnonymous,
-        );
+    @Default(false) bool isAnonymous,
+  }) = _UserModel;
 
-  factory UserModel.fromJson(String id, Map<String, dynamic> json) {
-    return UserModel(
-      id: id,
-      email: json['email'] ?? '',
-      displayName: json['displayName'],
-      photoUrl: json['photoUrl'],
-      createdAt: json['createdAt'] ?? 0,
-      lastLoginAt: json['lastLoginAt'] ?? 0,
-      isAnonymous: json['isAnonymous'] ?? false,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'email': email,
-      'displayName': displayName,
-      'photoUrl': photoUrl,
-      'createdAt': createdAt,
-      'lastLoginAt': lastLoginAt,
-      'isAnonymous': isAnonymous,
-    };
-  }
+  factory UserModel.fromJson(Map<String, dynamic> json) =>
+      _$UserModelFromJson(_normalizeUserJson(json));
 
   factory UserModel.fromEntity(User user) {
     return UserModel(

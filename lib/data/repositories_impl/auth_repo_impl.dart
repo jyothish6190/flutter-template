@@ -1,7 +1,9 @@
+import '../../core/error/failures.dart';
+import '../../core/error/result.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_api.dart';
-import '../../core/network/network_exception_handler.dart';
+import 'repository_guard.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthApi authApi;
@@ -9,94 +11,81 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this.authApi);
 
   @override
-  Future<User> loginWithEmail(String email, String password) async {
-    try {
+  Future<Result<User, Failure>> loginWithEmail(String email, String password) {
+    return guard(() async {
       final model = await authApi.loginWithEmail(email, password);
       return model.toEntity();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+    });
   }
 
   @override
-  Future<User> loginWithGoogle() async {
-    try {
+  Future<Result<User, Failure>> loginWithGoogle() {
+    return guard(() async {
       final model = await authApi.loginWithGoogle();
       return model.toEntity();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+    });
   }
 
   @override
-  Future<User> loginWithFacebook() async {
-    try {
+  Future<Result<User, Failure>> loginWithFacebook() {
+    return guard(() async {
       final model = await authApi.loginWithFacebook();
       return model.toEntity();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+    });
   }
 
   @override
-  Future<User> loginWithInstagram() async {
-    try {
+  Future<Result<User, Failure>> loginWithInstagram() {
+    return guard(() async {
       final model = await authApi.loginWithInstagram();
       return model.toEntity();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+    });
   }
 
   @override
-  Future<void> requestPhoneOtp(String phoneNumber) async {
-    try {
-      await authApi.requestPhoneOtp(phoneNumber);
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+  Future<Result<Unit, Failure>> requestPhoneOtp(String phoneNumber) {
+    return guardUnit(() => authApi.requestPhoneOtp(phoneNumber));
   }
 
   @override
-  Future<User> verifyPhoneOtp(String verificationId, String otp) async {
-    try {
+  Future<Result<User, Failure>> verifyPhoneOtp(
+    String verificationId,
+    String otp,
+  ) {
+    return guard(() async {
       final model = await authApi.verifyPhoneOtp(verificationId, otp);
       return model.toEntity();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+    });
   }
 
   @override
-  Future<User> signUp(String name, String email, String password) async {
-    try {
+  Future<Result<User, Failure>> signUp(
+    String name,
+    String email,
+    String password,
+  ) {
+    return guard(() async {
       final model = await authApi.signUp(name, email, password);
       return model.toEntity();
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+    });
   }
 
   @override
-  Future<void> forgotPassword(String email) async {
-    try {
-      await authApi.forgotPassword(email);
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+  Future<Result<Unit, Failure>> forgotPassword(String email) {
+    return guardUnit(() => authApi.forgotPassword(email));
   }
 
   @override
-  Future<void> resetPassword(String email, String newPassword, String token) async {
-    try {
-      await authApi.resetPassword(email, newPassword, token);
-    } catch (e) {
-      throw NetworkExceptionHandler.handle(e);
-    }
+  Future<Result<Unit, Failure>> resetPassword(
+    String email,
+    String newPassword,
+    String token,
+  ) {
+    return guardUnit(() => authApi.resetPassword(email, newPassword, token));
   }
 
   @override
-  Future<void> logout() async {
-    await authApi.logout();
+  Future<Result<Unit, Failure>> logout() {
+    return guardUnit(() => authApi.logout());
   }
 }
