@@ -1,0 +1,15 @@
+---
+description: SOLID checks for lib Dart code
+globs: lib/**/*.dart
+alwaysApply: false
+---
+
+# SOLID
+
+Prefer a small new type over growing an existing one.
+
+- **S:** Screen navigates and binds state. Presenter draws. Repository moves data. Model maps JSON. Do not mix HTTP, cache, and widgets in one class.
+- **O:** New feature = files under `features/<name>/` plus a provider export. No feature branches in `NetworkClient`, `AppLogger`, or `AppRouter.create`.
+- **L:** `RepositoryImpl` returns `Result`, never throws, and does not drop a documented parameter.
+- **I:** Keep `AuthRepository`, `UserRepository`, `AppLogger`, `CrashReporter`, `AnalyticsService`, and `LocalStorage` focused. No unrelated methods.
+- **D:** Features depend on domain repository types from providers. Data depends on datasource interfaces. `LoggerService` depends on `CrashReporter`, not `FirebaseCrashlytics`. Tests override the provider; they do not subclass a singleton.

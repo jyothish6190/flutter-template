@@ -1,0 +1,16 @@
+---
+description: mocktail tests for repositories, use cases, and widgets
+globs: test/**/*.dart
+alwaysApply: false
+---
+
+# Testing
+
+`flutter_test` and `mocktail`. One file per repository or use case, grouped by method.
+
+- Mock the API or repository, not Dio. Assert `Success` / `Err` and `failure.message`, not thrown exceptions.
+- A successful user lookup returns a `User`, not a `UserModel`.
+- Widget tests that build auth override `sharedPreferencesProvider` after `SharedPreferences.setMockInitialValues({})`.
+- No `LoggerService` static state. Pass `LoggingCrashReporter` or override `crashReporterProvider`.
+- A new feature tests repository `Success` and `Err`, the screen, and each new `lib/core/widgets/` file.
+- Run `flutter test` on the files you changed.

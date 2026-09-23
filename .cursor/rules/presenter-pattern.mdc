@@ -1,0 +1,15 @@
+---
+description: Screen, presenter, and view-data split for feature UI
+globs: lib/features/**/*.dart
+alwaysApply: false
+---
+
+# Presenter pattern
+
+Copy `lib/features/auth/login/`. Screen owns state and navigation. Presenter only renders.
+
+- Screen: `ConsumerWidget` or `ConsumerStatefulWidget`. `ref.watch` the notifier, build `ViewData`, pass callbacks.
+- Presenter: `StatelessWidget`. No `ref`, repositories, or `GoRouter`.
+- `ViewData`: immutable props (`isLoading`, `errorMessage`, lists). No Flutter import unless a field type requires it.
+- Form `GlobalKey` lives on the screen `State` and is passed in. Never `static`.
+- Use `core/widgets` and `core/design_system`. A new reusable control goes in `lib/core/widgets/` and `widgets.dart` before the presenter uses it.

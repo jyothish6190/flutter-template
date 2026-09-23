@@ -1,0 +1,15 @@
+---
+description: Return Result instead of throwing Failure
+globs: lib/domain/**/*.dart,lib/data/**/*.dart,lib/features/**/*.dart
+alwaysApply: false
+---
+
+# Error handling
+
+Repositories and use cases return `Result<T, Failure>` (`Success` or `Err`). Callers switch. No try/catch and no `e.toString()` for these.
+
+- Data impls use `guard` / `guardUnit` so Dio errors become `Failure`s.
+- Empty success is `Result<Unit, Failure>`, not `Result<void, Failure>`.
+- UI reads `error.message`. New features log `Err` with `AppLogger.error` (`ServerFailure` and unexpected errors reach Crashlytics). No `firebase_crashlytics` import in a feature.
+- Do not record `NetworkFailure` or `CacheFailure`.
+- Failure types stay in `core/error/failures.dart`: `ServerFailure`, `NetworkFailure`, `CacheFailure`.

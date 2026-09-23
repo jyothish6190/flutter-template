@@ -1,0 +1,16 @@
+---
+description: Riverpod provider placement and scoping
+globs: lib/**/*provider*.dart
+alwaysApply: false
+---
+
+# State management
+
+Riverpod 3, handwritten providers. No `riverpod_generator` (Dart 3.7).
+
+- API and repository providers: `lib/features/<feature>/providers/<feature>_data_providers.dart` (see `task_data_providers.dart`).
+- Notifier stays beside them (`task_provider.dart`). Import that file and `core/providers/core_providers.dart`. Do not import `app_providers.dart` from a feature provider (export cycle).
+- Export each new feature provider file from `lib/core/providers/app_providers.dart`.
+- `core_providers.dart` is only environment, logger, crash reporter, analytics, storage, and network.
+- Inject via providers. No new `static instance` singletons. Tests override `analyticsProvider` and `crashReporterProvider`.
+- `build()` uses `ref.watch`. Actions (`fetch`, `login`) use `ref.read`.

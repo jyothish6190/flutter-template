@@ -1,0 +1,23 @@
+---
+description: Layering and dependency direction for this Flutter template
+alwaysApply: true
+---
+
+# Architecture
+
+`features → domain ← data`. `core` is shared infrastructure.
+
+- `domain/`: entities, repository interfaces, use cases. No Flutter, `features/`, or `data/`. May import `core/error` (`Result<T, Failure>`).
+- `data/`: repository impls, APIs, JSON models. No `features/`.
+- `features/`: domain via Riverpod only. Do not construct REST adapters or parse JSON.
+- Models in `data/models/` do not extend entities. Use `toEntity()` / `fromEntity()`.
+- Routes pass ids (`/task/:id`); load the entity from its provider. Never `GoRouterState.extra`.
+- API host is `AppEnvironment`. No new hardcoded `baseUrl`. No pub.dev package that no Dart file imports.
+
+Every new feature also:
+
+- Syncs new colors, spacing, and text into `AppColors`, `AppSpacing`, `AppTypography`, and both themes before the screen (`figma-mcp.mdc`).
+- Puts reusable controls in `lib/core/widgets/` and exports them from `widgets.dart`. One-off rows stay in the feature.
+- Logs the main action success and failure with `AnalyticsService.logEvent` (ids and types only). Screen views use the route `name`. No Firebase Analytics import in the feature.
+- Logs `Err` with `AppLogger.error` (Crashlytics path). No `firebase_crashlytics` import in the feature.
+- Tests repository `Success` and `Err`, the screen, and any new kit widget.

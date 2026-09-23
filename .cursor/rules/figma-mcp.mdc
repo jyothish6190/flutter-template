@@ -1,0 +1,28 @@
+---
+description: Figma MCP workflow — sync the design system from Figma before building screens
+globs: lib/**/*.dart
+alwaysApply: false
+---
+
+# Figma MCP workflow
+
+Two steps, in order. Do not build from raw Figma values.
+
+## 1. Sync `lib/core/design_system/` first
+
+Re-run when a frame adds a value, component, or variant. The design system stays a current superset of the file.
+
+- **Colors:** Reconcile with `AppColors`, then `AppTheme.lightTheme` and `AppTheme.darkTheme`. If Figma has one mode, derive the other. Dark `ColorScheme` is thinner than light; do not leave it stale.
+- **Spacing:** Reconcile with `AppSpacing` (`xs` 4, `sm` 8, `md` 16, `lg` 24, `xl` 32). A missing step either extends `AppSpacing` or is a stated rounding rule. Do not decide per screen.
+- **Type:** Reconcile family, weight, size, line height with `AppTypography`: `h1`–`h6`, `subtitle1`, `subtitle2`, `body1`, `body2`, `button`, `caption`. `headline1` aliases `h1`.
+- **Components:** Compare with `lib/core/widgets/` (`widgets.dart`). A Figma component missing from the kit is built there before any screen. Not inline in a presenter.
+
+## 2. Build from those tokens
+
+Presenters use only `AppColors`, `AppSpacing`, `AppTypography`, `AppTheme`, and `lib/core/widgets/`. A hex or raw px from the MCP means step 1 is incomplete: add the token, then use it.
+
+Map fixed frames to `Expanded`, `Flexible`, `MediaQuery`, and constraints. Do not copy frame size into `SizedBox`. Targets: Android, iOS, web, macOS, Windows, Linux.
+
+## Conflict
+
+If it still does not fit, ask: reusable token or widget, or a scoped one-off. Do not add a permanent token quietly or paste the raw value.

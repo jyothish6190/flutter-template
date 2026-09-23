@@ -1,0 +1,27 @@
+---
+description: Checklist for scaffolding a feature. Invoke manually with @new-feature.
+alwaysApply: false
+---
+
+# Add a feature
+
+Stop if a step would import a forbidden layer (`architecture.mdc`). Do not register the repository in `core_providers.dart`.
+
+1. Entity in `lib/domain/entities/`. No JSON, no Flutter.
+2. Repository in `lib/domain/repositories/`. Methods return `Result<T, Failure>` or `Result<Unit, Failure>`.
+3. `UseCase` in `lib/domain/usecases/` only when logic is more than a repository call.
+4. `@freezed` model in `lib/data/models/`: `fromJson`, `toEntity`, `fromEntity`. Run `dart run build_runner build --delete-conflicting-outputs`.
+5. API in `lib/data/datasources/`, REST adapter in `lib/data/adapters/`.
+6. `RepositoryImpl` via `guard` / `guardUnit`.
+7. `lib/features/<feature>/providers/<feature>_data_providers.dart`, export from `app_providers.dart`.
+8. Notifier switches on `Result` and stores `error.message`.
+9. Before the screen (`figma-mcp.mdc`): new color, space, or text style goes into `AppColors`, `AppSpacing`, `AppTypography`, and both `AppTheme`s. No hex or raw px in the presenter.
+10. Reusable or Figma-matching controls go in `lib/core/widgets/` and `widgets.dart`. One-off rows stay in the feature.
+11. Screen, `ViewData`, presenter copied from `lib/features/auth/login/`. Presenter uses kit widgets and tokens only.
+12. Named route by id in `AppRouter`. Load the entity from the notifier. Route `name` is the analytics screen view.
+13. Notifier calls `analyticsProvider.logEvent` for the main action success and failure. Params are ids and types, never email or free text. No Firebase Analytics import.
+14. On `Err`, `AppLogger.error` with the `Failure`. No `firebase_crashlytics` import. `LoggerService` already sends `ServerFailure` and unexpected errors.
+15. `test/data/repositories/<feature>_repo_impl_test.dart`: `Success` and `Err`.
+16. `test/features/<feature>/` screen widget test.
+17. `test/core/widgets/` test for each new kit control.
+18. `flutter test` those files.

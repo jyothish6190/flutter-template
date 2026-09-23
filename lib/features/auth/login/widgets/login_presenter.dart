@@ -9,6 +9,7 @@ import 'login_view_data.dart';
 class LoginPresenter extends StatelessWidget {
   const LoginPresenter({
     super.key,
+    required this.formKey,
     required this.data,
     required this.onLogin,
     required this.onForgotPassword,
@@ -16,7 +17,7 @@ class LoginPresenter extends StatelessWidget {
     required this.onSocialLogin,
   });
 
-  static final _formKey = GlobalKey<FormBuilderState>();
+  final GlobalKey<FormBuilderState> formKey;
 
   final LoginViewData data;
   final Future<void> Function(String email, String password) onLogin;
@@ -47,7 +48,7 @@ class LoginPresenter extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xl * 2),
               FormBuilder(
-                key: _formKey,
+                key: formKey,
                 child: Column(
                   children: [
                     AppTextField(
@@ -92,8 +93,8 @@ class LoginPresenter extends StatelessWidget {
                 text: 'Sign In',
                 isLoading: data.isLoading,
                 onPressed: () {
-                  if (_formKey.currentState?.saveAndValidate() ?? false) {
-                    final values = _formKey.currentState!.value;
+                  if (formKey.currentState?.saveAndValidate() ?? false) {
+                    final values = formKey.currentState!.value;
                     onLogin(
                       values['email'] as String,
                       values['password'] as String,
