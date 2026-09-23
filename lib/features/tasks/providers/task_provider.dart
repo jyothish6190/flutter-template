@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/error/failures.dart';
 import '../../../core/error/result.dart';
 import '../../../core/providers/core_providers.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/services/app_logger.dart';
 import '../../../domain/entities/task.dart';
 import 'task_data_providers.dart';
@@ -97,11 +101,22 @@ enum TaskSort { dateDesc, dateAsc, titleAsc }
 
 class TaskNotifier extends Notifier<TaskState> {
   late final AppLogger _logger;
+  late final AnalyticsService _analytics;
 
   @override
   TaskState build() {
     _logger = ref.watch(loggerProvider);
+    _analytics = ref.watch(analyticsProvider);
     return TaskState();
+  }
+
+  void _log(String name, {Map<String, Object>? parameters}) {
+    unawaited(_analytics.logEvent(name, parameters: parameters));
+  }
+
+  void _logFailure(String event, String message, Failure error) {
+    _logger.error(message, error);
+    _log(event, parameters: {'reason': error.runtimeType.toString()});
   }
 
   Future<void> fetchTasks() async {
@@ -110,8 +125,9 @@ class TaskNotifier extends Notifier<TaskState> {
     switch (result) {
       case Success(:final value):
         state = state.copyWith(isLoading: false, tasks: value);
+        _log('fetch_tasks');
       case Err(:final error):
-        _logger.error('Fetch tasks failed', error);
+        _logFailure('fetch_tasks_failed', 'Fetch tasks failed', error);
         state = state.copyWith(isLoading: false, errorMessage: error.message);
     }
   }
@@ -132,8 +148,9 @@ class TaskNotifier extends Notifier<TaskState> {
           isLoading: false,
           tasks: [...state.tasks, value],
         );
+        _log('add_task', parameters: {'task_id': value.id});
       case Err(:final error):
-        _logger.error('Add task failed', error);
+        _logFailure('add_task_failed', 'Add task failed', error);
         state = state.copyWith(isLoading: false, errorMessage: error.message);
     }
   }
@@ -154,9 +171,9 @@ class TaskNotifier extends Notifier<TaskState> {
         .updateTask(updatedTask);
     switch (result) {
       case Success():
-        break;
+        _log('toggle_task', parameters: {'task_id': taskId});
       case Err(:final error):
-        _logger.error('Toggle task failed', error);
+        _logFailure('toggle_task_failed', 'Toggle task failed', error);
         final revertedList = List<Task>.from(state.tasks)..[taskIndex] = task;
         state = state.copyWith(
           tasks: revertedList,
@@ -178,9 +195,9 @@ class TaskNotifier extends Notifier<TaskState> {
     final result = await ref.read(taskRepositoryProvider).updateTask(task);
     switch (result) {
       case Success():
-        break;
+        _log('update_task', parameters: {'task_id': task.id});
       case Err(:final error):
-        _logger.error('Update task failed', error);
+        _logFailure('update_task_failed', 'Update task failed', error);
         final revertedList = List<Task>.from(state.tasks)
           ..[taskIndex] = previousTask;
         state = state.copyWith(
@@ -200,9 +217,9 @@ class TaskNotifier extends Notifier<TaskState> {
     final result = await ref.read(taskRepositoryProvider).deleteTask(taskId);
     switch (result) {
       case Success():
-        break;
+        _log('delete_task', parameters: {'task_id': taskId});
       case Err(:final error):
-        _logger.error('Delete task failed', error);
+        _logFailure('delete_task_failed', 'Delete task failed', error);
         state = state.copyWith(
           tasks: previousList,
           errorMessage: error.message,

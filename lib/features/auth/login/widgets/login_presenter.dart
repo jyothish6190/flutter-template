@@ -43,7 +43,7 @@ class LoginPresenter extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               const BodyText(
                 'Sign in to your account',
-                color: Colors.grey,
+                color: AppColors.textMuted,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xl * 2),

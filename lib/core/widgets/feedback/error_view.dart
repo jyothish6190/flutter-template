@@ -38,7 +38,7 @@ class ErrorView extends StatelessWidget {
             ],
             Text(
               message,
-              style: AppTypography.body1.copyWith(color: Colors.grey[700]),
+              style: AppTypography.body1.copyWith(color: AppColors.textMutedStrong),
               textAlign: TextAlign.center,
             ),
             if (onRetry != null) ...[

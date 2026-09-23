@@ -3,9 +3,9 @@ import '../../../../../core/design_system/design_system.dart';
 import '../../../../../core/widgets/widgets.dart';
 import '../../../../../domain/entities/note.dart';
 
-/// Dialog content presenter: receives note (optional) and events.
-class NoteFormDialogPresenter extends StatefulWidget {
-  const NoteFormDialogPresenter({
+/// Dialog screen: owns the note form controllers and date.
+class NoteFormDialog extends StatefulWidget {
+  const NoteFormDialog({
     super.key,
     this.existingNote,
     required this.onSave,
@@ -14,17 +14,15 @@ class NoteFormDialogPresenter extends StatefulWidget {
   });
 
   final Note? existingNote;
-  final void Function(
-      String title, String content, DateTime? date) onSave;
+  final void Function(String title, String content, DateTime? date) onSave;
   final VoidCallback onCancel;
   final VoidCallback? onDelete;
 
   @override
-  State<NoteFormDialogPresenter> createState() =>
-      _NoteFormDialogPresenterState();
+  State<NoteFormDialog> createState() => _NoteFormDialogState();
 }
 
-class _NoteFormDialogPresenterState extends State<NoteFormDialogPresenter> {
+class _NoteFormDialogState extends State<NoteFormDialog> {
   late final TextEditingController _titleController;
   late final TextEditingController _contentController;
   late DateTime? _selectedDate;
@@ -32,10 +30,12 @@ class _NoteFormDialogPresenterState extends State<NoteFormDialogPresenter> {
   @override
   void initState() {
     super.initState();
-    _titleController =
-        TextEditingController(text: widget.existingNote?.title ?? '');
-    _contentController =
-        TextEditingController(text: widget.existingNote?.content ?? '');
+    _titleController = TextEditingController(
+      text: widget.existingNote?.title ?? '',
+    );
+    _contentController = TextEditingController(
+      text: widget.existingNote?.content ?? '',
+    );
     _selectedDate = widget.existingNote?.date;
   }
 
@@ -48,20 +48,60 @@ class _NoteFormDialogPresenterState extends State<NoteFormDialogPresenter> {
 
   @override
   Widget build(BuildContext context) {
+    return NoteFormDialogPresenter(
+      isEditing: widget.existingNote != null,
+      titleController: _titleController,
+      contentController: _contentController,
+      date: _selectedDate,
+      onDateSelected: (date) => setState(() => _selectedDate = date),
+      onSubmit: () {
+        if (_titleController.text.isEmpty) return;
+        widget.onSave(
+          _titleController.text,
+          _contentController.text,
+          _selectedDate,
+        );
+      },
+      onCancel: widget.onCancel,
+      onDelete: widget.onDelete,
+    );
+  }
+}
+
+/// Presenter: renders the dialog from data owned by [NoteFormDialog].
+class NoteFormDialogPresenter extends StatelessWidget {
+  const NoteFormDialogPresenter({
+    super.key,
+    required this.isEditing,
+    required this.titleController,
+    required this.contentController,
+    required this.date,
+    required this.onDateSelected,
+    required this.onSubmit,
+    required this.onCancel,
+    this.onDelete,
+  });
+
+  final bool isEditing;
+  final TextEditingController titleController;
+  final TextEditingController contentController;
+  final DateTime? date;
+  final ValueChanged<DateTime?> onDateSelected;
+  final VoidCallback onSubmit;
+  final VoidCallback onCancel;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(
-          widget.existingNote == null ? 'New Note' : 'Edit Note'),
+      title: Text(isEditing ? 'Edit Note' : 'New Note'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppTextField(
-            name: 'title',
-            label: 'Title',
-            controller: _titleController,
-          ),
+          AppTextField(name: 'title', label: 'Title', controller: titleController),
           const SizedBox(height: AppSpacing.md),
           TextField(
-            controller: _contentController,
+            controller: contentController,
             maxLines: 5,
             decoration: const InputDecoration(
               labelText: 'Content',
@@ -71,39 +111,23 @@ class _NoteFormDialogPresenterState extends State<NoteFormDialogPresenter> {
           ),
           const SizedBox(height: AppSpacing.md),
           DatePickerField(
-            selectedDate: _selectedDate,
-            onDateSelected: (date) =>
-                setState(() => _selectedDate = date),
+            selectedDate: date,
+            onDateSelected: onDateSelected,
             noDateLabel: 'No date',
           ),
         ],
       ),
       actions: [
-        if (widget.onDelete != null)
+        if (onDelete != null)
           TextButton(
-            onPressed: widget.onDelete,
+            onPressed: onDelete,
             child: const Text(
               'Delete',
               style: TextStyle(color: AppColors.error),
             ),
           ),
-        TextButton(
-          onPressed: widget.onCancel,
-          child: const Text('Cancel'),
-        ),
-        AppButton(
-          text: 'Save',
-          type: AppButtonType.text,
-          onPressed: () {
-            if (_titleController.text.isNotEmpty) {
-              widget.onSave(
-                _titleController.text,
-                _contentController.text,
-                _selectedDate,
-              );
-            }
-          },
-        ),
+        TextButton(onPressed: onCancel, child: const Text('Cancel')),
+        AppButton(text: 'Save', type: AppButtonType.text, onPressed: onSubmit),
       ],
     );
   }

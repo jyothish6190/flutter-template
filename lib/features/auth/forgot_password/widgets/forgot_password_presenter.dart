@@ -8,10 +8,11 @@ import '../../../../core/widgets/widgets.dart';
 class ForgotPasswordPresenter extends StatelessWidget {
   const ForgotPasswordPresenter({
     super.key,
+    required this.formKey,
     required this.onSendResetLink,
   });
 
-  static final _formKey = GlobalKey<FormBuilderState>();
+  final GlobalKey<FormBuilderState> formKey;
 
   final void Function(String email) onSendResetLink;
 
@@ -29,11 +30,11 @@ class ForgotPasswordPresenter extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               BodyText(
                 'Enter your email to receive a password reset link.',
-                color: Colors.grey,
+                color: AppColors.textMuted,
               ),
               const SizedBox(height: AppSpacing.xl),
               FormBuilder(
-                key: _formKey,
+                key: formKey,
                 child: AppTextField(
                   name: 'email',
                   label: 'Email',
@@ -49,9 +50,9 @@ class ForgotPasswordPresenter extends StatelessWidget {
               AppButton(
                 text: 'Send Reset Link',
                 onPressed: () {
-                  if (_formKey.currentState?.saveAndValidate() ?? false) {
+                  if (formKey.currentState?.saveAndValidate() ?? false) {
                     final email =
-                        _formKey.currentState!.value['email'] as String;
+                        formKey.currentState!.value['email'] as String;
                     onSendResetLink(email);
                   }
                 },

@@ -63,6 +63,7 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   void logout() {
+    unawaited(_analytics.logEvent('logout'));
     state = AuthState();
   }
 }

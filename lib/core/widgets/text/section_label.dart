@@ -14,7 +14,7 @@ class SectionLabel extends StatelessWidget {
       style: const TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.bold,
-        color: Colors.grey,
+        color: AppColors.textMuted,
         letterSpacing: 1.2,
       ),
     );

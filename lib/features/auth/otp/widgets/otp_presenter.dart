@@ -8,10 +8,11 @@ import '../../../../core/widgets/widgets.dart';
 class OtpPresenter extends StatelessWidget {
   const OtpPresenter({
     super.key,
+    required this.formKey,
     required this.onVerify,
   });
 
-  static final _formKey = GlobalKey<FormBuilderState>();
+  final GlobalKey<FormBuilderState> formKey;
 
   final void Function(String otp) onVerify;
 
@@ -29,11 +30,11 @@ class OtpPresenter extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               BodyText(
                 'Enter the code sent to your number.',
-                color: Colors.grey,
+                color: AppColors.textMuted,
               ),
               const SizedBox(height: AppSpacing.xl),
               FormBuilder(
-                key: _formKey,
+                key: formKey,
                 child: AppTextField(
                   name: 'otp',
                   label: 'OTP Code',
@@ -51,9 +52,9 @@ class OtpPresenter extends StatelessWidget {
               AppButton(
                 text: 'Verify',
                 onPressed: () {
-                  if (_formKey.currentState?.saveAndValidate() ?? false) {
+                  if (formKey.currentState?.saveAndValidate() ?? false) {
                     final otp =
-                        _formKey.currentState!.value['otp'] as String;
+                        formKey.currentState!.value['otp'] as String;
                     onVerify(otp);
                   }
                 },

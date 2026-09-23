@@ -23,7 +23,13 @@ class AppTheme {
     colorScheme: const ColorScheme.dark(
       primary: AppColors.primary,
       secondary: AppColors.secondary,
+      surface: AppColors.surfaceDark,
       error: AppColors.error,
+    ),
+    scaffoldBackgroundColor: AppColors.backgroundDark,
+    textTheme: const TextTheme(
+      displayLarge: AppTypography.headline1,
+      bodyLarge: AppTypography.body1,
     ),
   );
 }

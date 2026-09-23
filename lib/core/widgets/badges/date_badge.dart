@@ -24,12 +24,12 @@ class DateBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isOverdue
-            ? Colors.red.shade50
+            ? AppColors.dangerContainer
             : AppColors.primary.withAlpha(20),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isOverdue
-              ? Colors.red.shade200
+              ? AppColors.dangerOutline
               : AppColors.primary.withAlpha(50),
         ),
       ),
@@ -39,13 +39,13 @@ class DateBadge extends StatelessWidget {
           Icon(
             Icons.calendar_today,
             size: 20,
-            color: isOverdue ? Colors.red : AppColors.primary,
+            color: isOverdue ? AppColors.danger : AppColors.primary,
           ),
           const SizedBox(width: AppSpacing.sm),
           Text(
             DateFormat('EEEE, MMMM d, yyyy').format(date),
             style: TextStyle(
-              color: isOverdue ? Colors.red : AppColors.primary,
+              color: isOverdue ? AppColors.danger : AppColors.primary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -57,13 +57,13 @@ class DateBadge extends StatelessWidget {
                 vertical: 2,
               ),
               decoration: BoxDecoration(
-                color: Colors.red,
+                color: AppColors.danger,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Text(
                 'OVERDUE',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.onPrimary,
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                 ),

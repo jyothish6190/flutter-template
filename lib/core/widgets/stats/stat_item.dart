@@ -18,7 +18,7 @@ class StatItem extends StatelessWidget {
         ),
         Text(
           label,
-          style: AppTypography.caption.copyWith(color: Colors.grey),
+          style: AppTypography.caption.copyWith(color: AppColors.textMuted),
         ),
       ],
     );

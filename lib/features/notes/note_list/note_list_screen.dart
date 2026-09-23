@@ -41,7 +41,7 @@ class _NoteListScreenState extends ConsumerState<NoteListScreen> {
   void _showNoteDialog(BuildContext context, {Note? existingNote}) {
     showDialog(
       context: context,
-      builder: (ctx) => NoteFormDialogPresenter(
+      builder: (ctx) => NoteFormDialog(
         existingNote: existingNote,
         onSave: (title, content, date) {
           if (existingNote == null) {

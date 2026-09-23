@@ -55,7 +55,7 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
     showDialog(
       context: context,
       builder:
-          (ctx) => AddTaskDialogPresenter(
+          (ctx) => AddTaskDialog(
             onAdd: (title, description, dueDate) {
               ref
                   .read(taskProvider.notifier)

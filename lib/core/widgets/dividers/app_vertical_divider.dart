@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../design_system/design_system.dart';
 
 /// A thin vertical divider line for use in rows (e.g. between stat items).
 class AppVerticalDivider extends StatelessWidget {
@@ -18,7 +19,7 @@ class AppVerticalDivider extends StatelessWidget {
     return Container(
       height: height,
       width: width,
-      color: color ?? Colors.grey.shade300,
+      color: color ?? AppColors.divider,
     );
   }
 }

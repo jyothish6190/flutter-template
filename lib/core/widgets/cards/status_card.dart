@@ -23,14 +23,14 @@ class StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: isCompleted ? Colors.green.shade50 : Colors.blue.shade50,
+      color: isCompleted ? AppColors.successContainer : AppColors.infoContainer,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
           children: [
             Icon(
               isCompleted ? Icons.check_circle : Icons.circle_outlined,
-              color: isCompleted ? Colors.green : Colors.blue,
+              color: isCompleted ? AppColors.success : AppColors.info,
               size: 32,
             ),
             const SizedBox(width: AppSpacing.md),
@@ -41,7 +41,7 @@ class StatusCard extends StatelessWidget {
                   Text(
                     isCompleted ? completedText : activeText,
                     style: AppTypography.h3.copyWith(
-                      color: isCompleted ? Colors.green : Colors.blue,
+                      color: isCompleted ? AppColors.success : AppColors.info,
                     ),
                   ),
                   const SizedBox(height: 4),

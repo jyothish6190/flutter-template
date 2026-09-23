@@ -23,7 +23,7 @@ class AppFilterChip extends StatelessWidget {
       selectedColor: AppColors.primary.withAlpha(50),
       checkmarkColor: AppColors.primary,
       labelStyle: TextStyle(
-        color: isSelected ? AppColors.primary : Colors.black,
+        color: isSelected ? AppColors.primary : AppColors.onSurface,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
       ),
     );

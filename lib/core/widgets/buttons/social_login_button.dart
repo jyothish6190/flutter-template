@@ -58,22 +58,22 @@ class SocialLoginButton extends StatelessWidget {
       case SocialType.google:
         return _SocialConfig(
           label: 'Sign in with Google',
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.onSurface,
           icon: Icons.g_mobiledata, // Placeholder
         );
       case SocialType.facebook:
         return _SocialConfig(
           label: 'Continue with Facebook',
-          backgroundColor: const Color(0xFF1877F2),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.facebook,
+          foregroundColor: AppColors.onPrimary,
           icon: Icons.facebook,
         );
       case SocialType.instagram:
         return _SocialConfig(
           label: 'Continue with Instagram',
-          backgroundColor: const Color(0xFFE4405F),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.instagram,
+          foregroundColor: AppColors.onPrimary,
           icon: Icons.camera_alt, // Placeholder
         );
     }

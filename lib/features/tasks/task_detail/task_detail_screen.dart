@@ -64,7 +64,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     showDialog(
       context: context,
       builder:
-          (ctx) => EditTaskDialogPresenter(
+          (ctx) => EditTaskDialog(
             task: task,
             onSave: (updatedTask) {
               ref.read(taskProvider.notifier).updateTask(updatedTask);

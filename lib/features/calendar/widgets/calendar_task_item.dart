@@ -28,7 +28,7 @@ class CalendarTaskItem extends StatelessWidget {
           style: task.isCompleted
               ? const TextStyle(
                   decoration: TextDecoration.lineThrough,
-                  color: Colors.grey,
+                  color: AppColors.textMuted,
                 )
               : null,
         ),

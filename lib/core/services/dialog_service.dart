@@ -75,7 +75,7 @@ class DialogService {
       builder: (ctx) => AlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.check_circle_outline, color: Colors.green),
+            const Icon(Icons.check_circle_outline, color: AppColors.success),
             const SizedBox(width: 8),
             Text(title),
           ],

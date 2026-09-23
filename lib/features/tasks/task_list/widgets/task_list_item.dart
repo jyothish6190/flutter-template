@@ -27,14 +27,14 @@ class TaskListItem extends StatelessWidget {
         color: AppColors.error,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: AppSpacing.md),
-        child: const Icon(Icons.delete, color: Colors.white),
+        child: const Icon(Icons.delete, color: AppColors.onPrimary),
       ),
       onDismissed: (_) => onDelete(),
       child: Card(
         elevation: 0,
         color: AppColors.surface,
         shape: RoundedRectangleBorder(
-          side: BorderSide(color: Colors.grey.shade200),
+          side: BorderSide(color: AppColors.outline),
           borderRadius: BorderRadius.circular(8),
         ),
         child: InkWell(
@@ -50,7 +50,7 @@ class TaskListItem extends StatelessWidget {
               style: task.isCompleted
                   ? const TextStyle(
                       decoration: TextDecoration.lineThrough,
-                      color: Colors.grey,
+                      color: AppColors.textMuted,
                     )
                   : null,
             ),
@@ -76,7 +76,7 @@ class TaskListItem extends StatelessWidget {
                           fontSize: 12,
                           color: DateFormatter.isOverdue(task.dueDate!)
                               ? AppColors.error
-                              : Colors.grey.shade700,
+                              : AppColors.textMutedStrong,
                         ),
                       ),
                     ],

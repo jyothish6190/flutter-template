@@ -29,14 +29,14 @@ class NotificationListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       tileColor: notification.isRead
-          ? Colors.transparent
+          ? AppColors.transparent
           : AppColors.primary.withAlpha(20),
       leading: CircleAvatar(
         backgroundColor:
-            notification.isRead ? Colors.grey.shade300 : AppColors.primary,
+            notification.isRead ? AppColors.divider : AppColors.primary,
         child: Icon(
           Icons.notifications,
-          color: notification.isRead ? Colors.grey : Colors.white,
+          color: notification.isRead ? AppColors.textMuted : AppColors.onPrimary,
           size: 20,
         ),
       ),

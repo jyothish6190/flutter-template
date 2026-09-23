@@ -38,7 +38,7 @@ Crashlytics collection is off in debug. `AppLogger.error` forwards `ServerFailur
 
 ## Optional modules
 
-Add these only when a feature calls them. Declared-but-unused packages are already a problem in this repo (`package_info_plus`, `device_info_plus`); do not add another one that nothing imports.
+Add these only when a feature calls them. Do not declare a pub.dev package that no Dart file imports.
 
 - **Image caching** (`cached_network_image`): add when a screen loads a remote image. The current demo does not.
 - **Offline detection and retry** (`connectivity_plus`, Dio retry): add when a flavor talks to a real API and you need backoff on top of `NetworkClient`.

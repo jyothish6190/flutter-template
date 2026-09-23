@@ -11,12 +11,12 @@ class OrDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Divider(color: Colors.grey.shade300)),
+        Expanded(child: Divider(color: AppColors.divider)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: Text(text, style: TextStyle(color: Colors.grey.shade500)),
+          child: Text(text, style: const TextStyle(color: AppColors.textMuted)),
         ),
-        Expanded(child: Divider(color: Colors.grey.shade300)),
+        Expanded(child: Divider(color: AppColors.divider)),
       ],
     );
   }

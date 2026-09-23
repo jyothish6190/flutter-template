@@ -62,8 +62,8 @@ class TaskDetailPresenter extends StatelessWidget {
                   : 'No description provided',
               style: AppTypography.body1.copyWith(
                 color: task.description.isEmpty
-                    ? Colors.grey
-                    : Colors.black,
+                    ? AppColors.textMuted
+                    : AppColors.onSurface,
                 fontStyle: task.description.isEmpty
                     ? FontStyle.italic
                     : FontStyle.normal,
@@ -82,7 +82,7 @@ class TaskDetailPresenter extends StatelessWidget {
               const Text(
                 'No due date set',
                 style: TextStyle(
-                  color: Colors.grey,
+                  color: AppColors.textMuted,
                   fontStyle: FontStyle.italic,
                 ),
               ),
@@ -91,11 +91,11 @@ class TaskDetailPresenter extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
-                const Icon(Icons.access_time, size: 16, color: Colors.grey),
+                const Icon(Icons.access_time, size: 16, color: AppColors.textMuted),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
                   DateFormat('MMM d, yyyy • hh:mm a').format(task.createdAt),
-                  style: const TextStyle(color: Colors.grey),
+                  style: const TextStyle(color: AppColors.textMuted),
                 ),
               ],
             ),

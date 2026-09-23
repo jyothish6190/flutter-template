@@ -65,7 +65,7 @@ class ProfilePresenter extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   BodyText(
                     data.email,
-                    color: Colors.grey,
+                    color: AppColors.textMuted,
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -89,10 +89,10 @@ class ProfilePresenter extends StatelessWidget {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
+                  color: AppColors.infoContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.settings_outlined, color: Colors.blue),
+                child: const Icon(Icons.settings_outlined, color: AppColors.info),
               ),
               title: const Text('Settings'),
               trailing: const Icon(Icons.chevron_right),
@@ -103,10 +103,10 @@ class ProfilePresenter extends StatelessWidget {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.purple.shade50,
+                  color: AppColors.helpContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.help_outline, color: Colors.purple),
+                child: const Icon(Icons.help_outline, color: AppColors.help),
               ),
               title: const Text('Help & Support'),
               trailing: const Icon(Icons.chevron_right),

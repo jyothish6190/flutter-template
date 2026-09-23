@@ -23,10 +23,10 @@ class NoteGridItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: AppColors.outline),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withAlpha(10),
+              color: AppColors.shadow,
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -46,7 +46,7 @@ class NoteGridItem extends StatelessWidget {
               child: Text(
                 note.content,
                 style: AppTypography.body2
-                    .copyWith(color: Colors.grey.shade600),
+                    .copyWith(color: AppColors.textSecondary),
                 maxLines: 5,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -65,7 +65,7 @@ class NoteGridItem extends StatelessWidget {
                     '${note.date!.day}/${note.date!.month}/${note.date!.year}',
                     style: TextStyle(
                       fontSize: 11,
-                      color: Colors.grey.shade600,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],

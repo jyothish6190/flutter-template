@@ -8,10 +8,11 @@ import '../../../../core/widgets/widgets.dart';
 class SignUpPresenter extends StatelessWidget {
   const SignUpPresenter({
     super.key,
+    required this.formKey,
     required this.onSignUp,
   });
 
-  static final _formKey = GlobalKey<FormBuilderState>();
+  final GlobalKey<FormBuilderState> formKey;
 
   final void Function(
     String name,
@@ -38,12 +39,12 @@ class SignUpPresenter extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               const BodyText(
                 'Fill in the details below',
-                color: Colors.grey,
+                color: AppColors.textMuted,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xl * 2),
               FormBuilder(
-                key: _formKey,
+                key: formKey,
                 child: Column(
                   children: [
                     AppTextField(
@@ -82,7 +83,7 @@ class SignUpPresenter extends StatelessWidget {
                       obscureText: true,
                       validator: (val) {
                         if (val !=
-                            _formKey.currentState?.fields['password']?.value) {
+                            formKey.currentState?.fields['password']?.value) {
                           return 'Passwords do not match';
                         }
                         return null;
@@ -95,8 +96,8 @@ class SignUpPresenter extends StatelessWidget {
               AppButton(
                 text: 'Sign Up',
                 onPressed: () {
-                  if (_formKey.currentState?.saveAndValidate() ?? false) {
-                    final v = _formKey.currentState!.value;
+                  if (formKey.currentState?.saveAndValidate() ?? false) {
+                    final v = formKey.currentState!.value;
                     onSignUp(
                       v['name'] as String,
                       v['email'] as String,
